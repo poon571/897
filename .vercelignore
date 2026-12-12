@@ -1,0 +1,5 @@
+_backup/
+.agents/
+IG/
+scripts/*.test.cjs
+REAME2.md

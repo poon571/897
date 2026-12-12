@@ -508,8 +508,13 @@
 }
 .islandGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+@media (max-width: 640px) {
+  .islandGrid {
+    grid-template-columns: 1fr;
+  }
 }
 .islandCard {
   background: rgba(255, 255, 255, 0.03);
@@ -518,6 +523,8 @@
   padding: 18px;
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   transition: transform 0.2s, border-color 0.2s;
 }
 .islandCard:hover {
@@ -526,12 +533,17 @@
 }
 .islandCardCleared {
   background: rgba(46, 196, 182, 0.06);
-  border-color: rgba(46, 196, 182, 0.3);
-  box-shadow: 0 4px 20px rgba(46, 196, 182, 0.1);
+  border-color: rgba(46, 196, 182, 0.35);
+  box-shadow: 0 4px 20px rgba(46, 196, 182, 0.12);
+}
+.islandCardActive {
+  background: rgba(56, 189, 248, 0.05);
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.08);
 }
 .islandCardLocked {
-  opacity: 0.6;
-  background: rgba(0, 0, 0, 0.2);
+  opacity: 0.72;
+  background: rgba(0, 0, 0, 0.22);
 }
 .islandHeader {
   display: flex;
@@ -545,41 +557,231 @@
 .islandBadge {
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 3px 10px;
   border-radius: 20px;
 }
 .badgePassed {
   background: rgba(74, 222, 128, 0.2);
   color: #4ade80;
-  border: 1px solid rgba(74, 222, 128, 0.3);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+.badgeReady {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.32);
+}
+.badgeProgress {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
 }
 .badgeLocked {
   background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.islandChapterTag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #86efac;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
 }
 .islandTitle {
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: #fff;
   margin-bottom: 4px;
 }
 .islandTheme {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.56);
   margin-bottom: 12px;
+}
+.islandProgressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.islandProgressFill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #4ade80);
+  transition: width 0.35s ease;
 }
 .islandDetailRow {
   display: flex;
   justify-content: space-between;
-  font-size: 0.82rem;
-  padding: 4px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.81rem;
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 .islandDetailLabel {
   color: rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
 }
 .islandDetailVal {
   color: #f0c040;
   font-weight: 700;
+  text-align: right;
+}
+.saveSyncBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: rgba(74, 222, 128, 0.07);
+  border: 1px solid rgba(74, 222, 128, 0.22);
+  font-size: 0.84rem;
+  color: #d1fae5;
+}
+.saveSyncLink {
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(74, 222, 128, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #86efac;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-decoration: none;
+  transition: background 0.18s;
+}
+.saveSyncLink:hover {
+  background: rgba(74, 222, 128, 0.28);
+  color: #fff;
+}
+.sectionHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.sectionHeaderRow .sectionTitle {
+  margin-bottom: 0;
+}
+.refreshBtn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-noto-sans-thai);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s;
+}
+.refreshBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #fff;
+}
+.slotSelectorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+@media (max-width: 720px) {
+  .slotSelectorGrid {
+    grid-template-columns: 1fr;
+  }
+}
+.slotSelectorCard {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e8f5e9;
+  font-family: var(--font-noto-sans-thai);
+  cursor: pointer;
+  transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.slotSelectorCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(74, 222, 128, 0.4);
+  background: rgba(74, 222, 128, 0.06);
+}
+.slotSelectorCardEmpty {
+  opacity: 0.75;
+  background: rgba(0, 0, 0, 0.22);
+}
+.slotSelectorCardSelected {
+  background: rgba(46, 196, 182, 0.12) !important;
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25), 0 8px 22px rgba(0, 0, 0, 0.3);
+  opacity: 1 !important;
+}
+.slotSelectorTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slotSelectorTitle {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fff;
+}
+.slotSelectorBadge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.slotSelectorBadgeOccupied {
+  background: rgba(74, 222, 128, 0.18);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+.slotSelectorBadgeEmpty {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.slotSelectorMeta {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.4;
+}
+.slotStateCard {
+  text-align: center;
+  padding: 32px 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.slotStateIcon {
+  font-size: 2.2rem;
+}
+.slotStateTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f0fdf4;
+}
+.slotStateDesc {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55);
+  max-width: 480px;
+  line-height: 1.55;
 }

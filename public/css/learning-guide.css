@@ -1,0 +1,111 @@
+/* The guide lives in the browser's top layer so expanded puzzles cannot cover it. */
+#hf-guide {
+  --mint: #99f3c7;
+  --gold: #ffdb85;
+  --soft: #c3dada;
+  box-sizing: border-box;
+  width: min(664px, 95vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  inset: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  border: 2px solid #5fa691;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top left, #173d3d, transparent 62%), #0c1e2b;
+  box-shadow: inset 0 0 0 4px #102f36, 0 16px 64px #0009;
+  color: #f2fbf8;
+  font: 16px/1.55 "Kanit", "Tahoma", sans-serif;
+  text-align: left;
+  user-select: text;
+  pointer-events: auto;
+  scrollbar-color: #50817b #10242b;
+}
+#hf-guide[open] { display: flex; flex-direction: column; }
+#hf-guide::backdrop { background: rgba(3, 10, 20, .83); }
+#hf-guide * { box-sizing: border-box; letter-spacing: normal; text-transform: none; }
+#hf-guide [hidden] { display: none; }
+#hf-guide h2, #hf-guide h3, #hf-guide p { color: inherit; font-family: inherit; margin: 0; line-height: 1.5; }
+#hf-guide h2 { font-size: clamp(20px, 3vw, 25px); font-weight: 650; outline: 0; }
+#hf-guide h3 { font-size: 18px; margin: 5px 0 12px; }
+#hf-guide .hg-label, #hf-guide .hg-step { color: var(--gold); font-size: 14px; font-weight: 600; }
+#hf-guide .hg-top { display: flex; align-items: center; gap: 15px; padding: 21px 25px 0; }
+#hf-guide .hg-sprout {
+  width: 52px; height: 52px; flex: none; border-radius: 12px;
+  background: #0a2328; border: 1px solid #437766;
+}
+#hf-guide .hg-sprout i {
+  display: block; width: 5px; height: 5px; background: #a8ef76; margin: 22px;
+  box-shadow: 0 5px #83d778, 0 10px #83d778, -5px 0 #5bcd86, -10px 0 #5bcd86,
+    -10px -5px #aeed88, -15px -5px #aeed88, -5px -5px #aeed88, -15px -10px #aeed88,
+    5px -5px #69c78d, 10px -5px #69c78d, 5px -10px #b7f68c, 10px -10px #b7f68c,
+    15px -10px #69c78d, 15px -15px #b7f68c, -5px 10px #e4a961, 5px 10px #e4a961,
+    0 15px #bb7950, -5px 15px #bb7950, -10px 15px #e4a961, 5px 15px #bb7950, 10px 15px #e4a961;
+}
+#hf-guide .hg-goal { padding: 13px 25px 16px; color: #d3e7e6; }
+#hf-guide .hg-body { overflow: auto; min-height: min(140px, 32dvh); padding: 0 24px 6px; }
+#hf-guide .hg-example { padding: 18px 21px; background: #091d28; border: 1px solid #365c62; border-radius: 12px; }
+#hf-guide .hg-progress, #hf-guide .hg-pair, #hf-guide .hg-options {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+#hf-guide .hg-progress { margin-bottom: 15px; gap: 6px; }
+#hf-guide .hg-progress i { height: 5px; background: #274454; border-radius: 3px; }
+#hf-guide .hg-progress .on { background: var(--mint); }
+#hf-guide .hg-result { color: var(--mint); margin-bottom: 8px; }
+#hf-guide .hg-note, #hf-guide .hg-answer { color: var(--soft); font-size: 15px; margin-top: 12px; }
+#hf-guide .hg-note:first-child { margin: 0 0 12px; }
+#hf-guide .hg-warm, #hf-guide .hg-answer { color: var(--gold); }
+#hf-guide button, #hf-guide input {
+  position: static; margin: 0; min-height: 44px; padding: 8px 15px; white-space: normal;
+  font: inherit; font-size: 15px; line-height: 1.5; color: #eef8f6; background: #1c3748;
+  border: 1px solid #4e7782; border-radius: 8px; cursor: pointer;
+  box-shadow: inset 0 -3px #07162855; text-shadow: none;
+}
+#hf-guide .hg-pair button { min-height: 55px; font-size: 17px; font-weight: 550; }
+#hf-guide .hg-options button { text-align: left; }
+#hf-guide button:enabled:hover, #hf-guide summary:hover { background: #285366; }
+#hf-guide button:enabled:active { transform: translateY(1px); box-shadow: none; }
+#hf-guide :is(button, summary, input):focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+#hf-guide button.hg-suggest { color: var(--gold); border-color: var(--gold); }
+#hf-guide button:disabled { color: #b7c8cf; cursor: default; background: #162a39; }
+#hf-guide button.hg-right, #hf-guide button.hg-primary:enabled { background: var(--mint); color: #0b3029; border-color: #d7ffdc; font-weight: bold; }
+#hf-guide button.hg-primary:enabled:hover { background: #bdfddd; }
+#hf-guide button.hg-wrong { border-color: #e98172; color: #ffc3b5; }
+#hf-guide input { width: 100%; cursor: text; margin-bottom: 12px; }
+#hf-guide details { background: #102837; border: 1px solid #34535e; border-radius: 8px; margin-bottom: 7px; }
+#hf-guide summary { cursor: pointer; padding: 10px 14px; border-radius: 8px; color: #dcf9eb; }
+#hf-guide details[open] summary { color: var(--mint); }
+#hf-guide details p { padding: 0 18px 12px; color: #e0edf5; }
+#hf-guide footer { padding: 14px 24px 21px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#hf-guide footer :is(.hg-next, .hg-primary) { margin-left: auto; }
+#hf-guide footer .hg-next { border-color: #6ab497; color: var(--mint); }
+#btn-field-guide, #ui-layer .hg-review { background: #173e36; color: #a2f4cb; border-color: #6db9a0; }
+@media (max-width: 550px), (max-height: 510px) {
+  #hf-guide { font-size: 15px; max-height: 96dvh; }
+  #hf-guide .hg-top { padding: 10px 14px 0; gap: 10px; }
+  #hf-guide .hg-goal { padding: 6px 14px 9px; }
+  #hf-guide .hg-body { padding: 0 12px; }
+  #hf-guide .hg-example { padding: 10px 12px; }
+  #hf-guide h3 { font-size: 16px; margin-bottom: 6px; }
+  #hf-guide footer { gap: 5px; padding: 9px 12px 12px; }
+  #hf-guide button { padding: 7px 10px; font-size: 14px; }
+  #hf-guide .hg-options { grid-template-columns: 1fr; }
+}
+@media (max-height: 460px) {
+  #hf-guide .hg-sprout { display: none; }
+  #hf-guide .hg-label, #hf-guide h2 { display: inline; margin-right: 12px; }
+}
+
+#hf-guide #hg-title:focus { outline: none !important; }
+#ui-layer .hf-hud-actions .retro-btn-sm { padding-inline: 10px; }
+#ui-layer .hg-first {
+  border-color: #ffcf64 !important;
+  box-shadow: inset 0 0 0 1px #ffcf64;
+}
+#ui-layer .hg-place { margin-top: 8px; color: #b4eddb; font-size: 14px; }
+#ui-layer .hg-place summary { padding: 6px; cursor: pointer; }
+#ui-layer .hg-grid { display: grid; grid-template-columns: 44px repeat(6, minmax(0, 1fr)); gap: 5px; margin: 4px 0; align-items: center; }
+#ui-layer .hg-grid button { min-width: 0; padding: 6px 2px; min-height: 36px; }

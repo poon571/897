@@ -5,10 +5,11 @@ export async function GET(req) {
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host;
-  const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
-  const redirectUri = isLocal
-    ? `http://${host}/api/auth/callback/google`
-    : `https://897-three.vercel.app/api/auth/callback/google`;
+  const isLocal = /^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/i.test(host);
+  const normalizedLocalHost = host.replace(/^127\.0\.0\.1(?=:|\/|$)/, "localhost");
+  const canonicalCloudBase = (process.env.NEXT_PUBLIC_APP_URL || "https://897-three.vercel.app").replace(/\/+$/, "");
+  const appBaseUrl = isLocal ? `http://${normalizedLocalHost}` : canonicalCloudBase;
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${appBaseUrl}/api/auth/callback/google`;
 
   // If Google OAuth credentials are not configured yet, show helpful instructions
   if (!clientId || !clientSecret || clientId === "your-google-client-id") {

@@ -32,7 +32,7 @@ export async function POST(req) {
 
     // Insert user
     await query(
-      "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
+      "INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, 'user')",
       [username, email, hashedPassword]
     );
 

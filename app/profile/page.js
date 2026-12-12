@@ -5,8 +5,176 @@ import { useRouter } from "next/navigation";
 import BackHomeButton from "../../components/ui/BackHomeButton";
 import styles from "../../styles/profile.module.css";
 
+const ISLAND_CHAPTERS = [
+  {
+    chapter: 1,
+    icon: "🌾",
+    chapterTag: "บทที่ 1 • ปฐมบทแห่งปฐพี",
+    title: "เกาะการเกษตร",
+    theme: "องค์ประกอบดิน เตรียมแปลง ปรับค่า pH เพาะกล้า ระบบน้ำ ปุ๋ยหมัก N-P-K หญ้าแฝก พืชหมุนเวียน และเก็บเกี่ยว",
+    bossName: "🔥 ปีศาจแห่งความไม่รู้",
+    stageKeys: ["ch1_1", "ch1_2", "ch1_3", "ch1_4", "ch1_5", "ch1_6", "ch1_7", "ch1_8", "ch1_9", "ch1_10"],
+    totalMaps: 11,
+  },
+  {
+    chapter: 2,
+    icon: "🌿",
+    chapterTag: "บทที่ 2 • ธรรมชาติหยั่งแท้",
+    title: "เกาะพืชพรรณ",
+    theme: "อวัยวะพืช 5 ส่วน ผักสวนครัว แสงแดด ท่อลำเลียง Xylem/Phloem ปากใบ ค้างไม้เลื้อย ผสมเกสร ตัดแต่งกิ่ง และตอนกิ่ง",
+    bossName: "🥀 ราชันย์เถาวัลย์ทมิฬ",
+    stageKeys: ["ch2_1", "ch2_2", "ch2_3", "ch2_4", "ch2_5", "ch2_6", "ch2_7", "ch2_8", "ch2_9", "ch2_10"],
+    totalMaps: 10,
+  },
+  {
+    chapter: 3,
+    icon: "🍂",
+    chapterTag: "บทที่ 3 • วัฏจักรวิปริต",
+    title: "เกาะฤดูกาล",
+    theme: "ปฏิทินปลูก 3 ฤดู ยกร่องมรสุม สแลนสู้คลื่นร้อน ลดใบเปียก เกษตรทฤษฎีใหม่ 30:30:30:10 รองน้ำฝน แม่คะนิ้ง และแนวกันลม",
+    bossName: "🌪️ ราชันย์พายุสามฤดู",
+    stageKeys: ["ch3_1", "ch3_2", "ch3_3", "ch3_4", "ch3_5", "ch3_6", "ch3_7", "ch3_8", "ch3_9"],
+    totalMaps: 10,
+  },
+  {
+    chapter: 4,
+    icon: "🐛",
+    chapterTag: "บทที่ 4 • รังอสูรล้างผลาญ",
+    title: "เกาะแห่งศัตรูพืช",
+    theme: "นักสืบธาตุอาหาร N/Fe แมลงปากกัด-ปากดูด อนุรักษ์ตัวห้ำ กับดักกาวเหลือง-ฟ้า สะเดา ไตรโคเดอร์มา ไวรัสพืช พืชร่วมแปลง และ IPM",
+    bossName: "👹 ราชันย์ศัตรูพืชล้างผลาญ",
+    stageKeys: ["ch4_1", "ch4_2", "ch4_3", "ch4_4", "ch4_5", "ch4_6", "ch4_7", "ch4_8", "ch4_9"],
+    totalMaps: 10,
+  },
+];
+
+function getRoomChapter(roomId) {
+  const id = String(roomId || "");
+  if (id.startsWith("ch2_")) return 2;
+  if (id.startsWith("ch3_")) return 3;
+  if (id.startsWith("ch4_")) return 4;
+  return id ? 1 : null;
+}
+
+function getSlotStorageKey(userId, slotId) {
+  return `harvest_frontier_u_${userId}_save_slot_${slotId}`;
+}
+
+function readLocalSlotsMap(userId) {
+  const empty = { 1: null, 2: null, 3: null };
+  if (typeof window === "undefined" || !userId) return empty;
+  const slots = { ...empty };
+  for (const slotId of [1, 2, 3]) {
+    try {
+      const raw = window.localStorage.getItem(getSlotStorageKey(userId, slotId));
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        slots[slotId] = parsed;
+      }
+    } catch {
+      // Ignore malformed slot JSON
+    }
+  }
+  return slots;
+}
+
+function mergeCloudWithLocalSlots(userId, cloudSlots) {
+  const localSlots = readLocalSlotsMap(userId);
+  const merged = { 1: localSlots[1], 2: localSlots[2], 3: localSlots[3] };
+  if (typeof window === "undefined" || !userId || !cloudSlots) return merged;
+
+  for (const slotId of [1, 2, 3]) {
+    const key = getSlotStorageKey(userId, slotId);
+    const localSlot = localSlots[slotId];
+    const cloudSlot = cloudSlots[slotId];
+    const deletedAtRaw = Number(window.localStorage.getItem(`${key}__deleted_at`) || 0);
+
+    if (localSlot && cloudSlot) {
+      const localMs = Date.parse(localSlot.updatedAt || "") || 0;
+      const cloudMs = Date.parse(cloudSlot.updatedAt || "") || 0;
+      if (cloudMs > localMs && cloudMs > deletedAtRaw) {
+        merged[slotId] = cloudSlot;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(cloudSlot));
+        } catch {}
+      }
+    } else if (!localSlot && cloudSlot) {
+      const cloudMs = Date.parse(cloudSlot.updatedAt || "") || 0;
+      if (!deletedAtRaw || cloudMs > deletedAtRaw) {
+        merged[slotId] = cloudSlot;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(cloudSlot));
+        } catch {}
+      }
+    }
+  }
+  return merged;
+}
+
+function evaluateSlotChapterProgress(slot) {
+  if (!slot || typeof slot !== "object") {
+    return { cards: [], clearedCount: 0, totalScore: 0 };
+  }
+  const completed = slot.minigamesCompleted || {};
+  const assessChapters = slot.assessmentStats?.chapters || {};
+  const records = slot.chapterRecords || {};
+  const activeCh = getRoomChapter(slot.currentRoomId);
+
+  let prevCleared = false;
+  const cards = ISLAND_CHAPTERS.map((meta) => {
+    const c = meta.chapter;
+    const chAssess = assessChapters[c] || {};
+    const rec = records[c] || records[String(c)] || null;
+    const stagesCleared = meta.stageKeys.filter((k) => completed[k] === true).length;
+
+    const bossCleared = Boolean(
+      rec?.cleared ||
+      (c === 1 && slot.chapter2Unlocked) ||
+      (c === 2 && (slot.chapter3Unlocked || completed.ch2_boss)) ||
+      (c === 3 && (slot.chapter4Unlocked || completed.ch3_boss)) ||
+      (c === 4 && completed.ch4_boss) ||
+      chAssess.skippedByMastery ||
+      (!chAssess.retrying && Number(chAssess.postTest) >= 6)
+    );
+
+    const unlocked = Boolean(
+      c === 1 ||
+      prevCleared ||
+      slot[`chapter${c}Unlocked`] ||
+      stagesCleared > 0 ||
+      activeCh === c
+    );
+    const inProgress = !bossCleared && Boolean(stagesCleared > 0 || activeCh === c || Number.isFinite(chAssess.preTest));
+    const stageCount = meta.stageKeys.length;
+    const displayStagesCleared = bossCleared ? stageCount : stagesCleared;
+    const progressPct = bossCleared ? 100 : Math.round((displayStagesCleared / stageCount) * 100);
+    prevCleared = bossCleared;
+
+    return {
+      ...meta,
+      rec,
+      chAssess,
+      cleared: bossCleared,
+      unlocked,
+      inProgress,
+      stageCount,
+      displayStagesCleared,
+      progressPct,
+    };
+  });
+
+  return {
+    cards,
+    clearedCount: cards.filter((card) => card.cleared).length,
+    totalScore: Number(slot.totalScore) || 0,
+  };
+}
+
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
+  const [slotsData, setSlotsData] = useState({ 1: null, 2: null, 3: null });
+  const [selectedSlot, setSelectedSlot] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("info"); // "info" | "password"
   const [pwdForm, setPwdForm] = useState({ current: "", newPwd: "", confirm: "" });
@@ -21,6 +189,22 @@ export default function ProfilePage() {
   const [profileSuccess, setProfileSuccess] = useState("");
   const router = useRouter();
 
+  const refreshSlotsForUser = async (userId, withCloud = true) => {
+    if (!userId) return;
+    const local = readLocalSlotsMap(userId);
+    setSlotsData(local);
+    if (!withCloud) return;
+    try {
+      const res = await fetch("/api/save-slots");
+      if (res.ok) {
+        const data = await res.json();
+        setSlotsData(mergeCloudWithLocalSlots(userId, data?.slots));
+      }
+    } catch {
+      // Keep local slots if network unavailable
+    }
+  };
+
   useEffect(() => {
     fetch("/api/me")
       .then((r) => r.json())
@@ -30,10 +214,39 @@ export default function ProfilePage() {
           return;
         }
         setUser(data.user);
+        setSlotsData(readLocalSlotsMap(data.user.id));
+        refreshSlotsForUser(data.user.id, true);
         setLoading(false);
       })
       .catch(() => router.push("/auth/login"));
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const syncLocalNow = () => {
+      setSlotsData(readLocalSlotsMap(user.id));
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refreshSlotsForUser(user.id, true);
+      }
+    };
+    window.addEventListener("storage", syncLocalNow);
+    window.addEventListener("focus", syncLocalNow);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("storage", syncLocalNow);
+      window.removeEventListener("focus", syncLocalNow);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [user?.id]);
+
+  const handleSelectSlot = (slotId) => {
+    if (user?.id) {
+      setSlotsData(readLocalSlotsMap(user.id));
+    }
+    setSelectedSlot(slotId);
+  };
 
   const startEditProfile = () => {
     setProfileForm({ username: user.username, email: user.email || "", display_name: user.display_name || "" });
@@ -121,6 +334,16 @@ export default function ProfilePage() {
 
   const initials = user.username?.slice(0, 2).toUpperCase() || "??";
   const isAdmin = user.role === "admin";
+  const slotSummaries = {
+    1: evaluateSlotChapterProgress(slotsData[1]),
+    2: evaluateSlotChapterProgress(slotsData[2]),
+    3: evaluateSlotChapterProgress(slotsData[3]),
+  };
+  const activeSlotObj = selectedSlot ? slotsData[selectedSlot] : null;
+  const activeSummary = selectedSlot ? slotSummaries[selectedSlot] : null;
+  const islandCards = activeSummary ? activeSummary.cards : [];
+  const totalClearedCount = activeSlotObj ? activeSummary.clearedCount : null;
+  const activeSlotScore = activeSlotObj ? activeSummary.totalScore : null;
 
   return (
     <div className={styles.page}>
@@ -150,12 +373,18 @@ export default function ProfilePage() {
           {/* Player stats box */}
           <div className={styles.statsBox}>
             <div className={styles.statItem}>
-              <span className={styles.statLabel}>เกาะที่ผ่าน</span>
-              <span className={styles.statValue}>{user.stats?.islandsCompleted || 0}</span>
+              <span className={styles.statLabel}>
+                {selectedSlot ? `เกาะที่ผ่าน (เซฟ ${selectedSlot})` : "เกาะที่ผ่าน"}
+              </span>
+              <span className={styles.statValue}>
+                {selectedSlot === null ? "เลือกเซฟ" : `${totalClearedCount ?? 0} / 4`}
+              </span>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statLabel}>คะแนนสูงสุด</span>
-              <span className={styles.statValue}>{user.stats?.highestScore || 0}</span>
+              <span className={styles.statLabel}>คะแนนในเซฟ</span>
+              <span className={styles.statValue}>
+                {selectedSlot === null ? "—" : (activeSlotScore ?? 0)}
+              </span>
             </div>
           </div>
 
@@ -309,83 +538,202 @@ export default function ProfilePage() {
               <div className={styles.statsRow}>
                 <div className={styles.statCard}>
                   <div className={styles.statIcon}>🏝️</div>
-                  <div className={styles.statValue}>3</div>
-                  <div className={styles.statLabel}>เกาะทั้งหมด</div>
+                  <div className={styles.statValue}>4</div>
+                  <div className={styles.statLabel}>เกาะทั้งหมด (41 ด่าน)</div>
                 </div>
                 <div className={styles.statCard}>
                   <div className={styles.statIcon}>⚔️</div>
-                  <div className={styles.statValue}>{user.stats?.bossesDefeated || 0}</div>
-                  <div className={styles.statLabel}>บอสที่ผ่าน</div>
+                  <div className={styles.statValue}>
+                    {selectedSlot === null ? "—" : `${totalClearedCount ?? 0} / 4`}
+                  </div>
+                  <div className={styles.statLabel}>
+                    {selectedSlot === null ? "บอสที่ผ่าน (เลือกเซฟด้านล่าง)" : `บอสที่ผ่าน (เซฟ ${selectedSlot})`}
+                  </div>
                 </div>
                 <div className={styles.statCard}>
                   <div className={styles.statIcon}>🏆</div>
-                  <div className={styles.statValue}>{user.stats?.highestScore ? `${user.stats.highestScore} แต้ม` : "—"}</div>
-                  <div className={styles.statLabel}>คะแนนสูงสุด</div>
+                  <div className={styles.statValue}>
+                    {selectedSlot === null ? "—" : `${activeSlotScore ?? 0} แต้ม`}
+                  </div>
+                  <div className={styles.statLabel}>
+                    {selectedSlot === null ? "คะแนนในเซฟ" : `คะแนนสะสม (เซฟ ${selectedSlot})`}
+                  </div>
                 </div>
               </div>
 
               {/* Island Adventure Progress */}
               <div className={styles.islandSection}>
-                <h2 className={styles.sectionTitle}>
-                  <span>🗺️</span> ความคืบหน้าการผจญภัยรายเกาะ
-                </h2>
-                <div className={styles.islandGrid}>
-                  {/* Island 1 */}
-                  <div className={`${styles.islandCard} ${user.stats?.island1Score !== null && user.stats?.island1Score !== undefined ? styles.islandCardCleared : ""}`}>
-                    <div className={styles.islandHeader}>
-                      <span className={styles.islandIcon}>🌱</span>
-                      {user.stats?.island1Score !== null && user.stats?.island1Score !== undefined ? (
-                        <span className={`${styles.islandBadge} ${styles.badgePassed}`}>ผ่านแล้ว 🎉</span>
-                      ) : (
-                        <span className={`${styles.islandBadge} ${styles.badgeLocked}`}>ยังไม่ผ่าน</span>
-                      )}
-                    </div>
-                    <div className={styles.islandTitle}>เกาะที่ 1: พืชพันธุ์และดิน</div>
-                    <div className={styles.islandTheme}>ศาสตร์การเพาะกล้า ปรับดินกรด และเตรียมแปลง</div>
-                    <div className={styles.islandDetailRow}>
-                      <span className={styles.islandDetailLabel}>คะแนนบอส</span>
-                      <span className={styles.islandDetailVal}>
-                        {user.stats?.island1Score !== null && user.stats?.island1Score !== undefined
-                          ? `${user.stats.island1Score} แต้ม`
-                          : "—"}
-                      </span>
-                    </div>
-                    <div className={styles.islandDetailRow}>
-                      <span className={styles.islandDetailLabel}>ถ้วยรางวัล</span>
-                      <span className={styles.islandDetailVal}>
-                        {user.stats?.island1Trophy ? `🏆 ${user.stats.island1Trophy}` : "—"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Island 2 */}
-                  <div className={`${styles.islandCard} ${styles.islandCardLocked}`}>
-                    <div className={styles.islandHeader}>
-                      <span className={styles.islandIcon}>☀️</span>
-                      <span className={`${styles.islandBadge} ${styles.badgeLocked}`}>เร็วๆ นี้</span>
-                    </div>
-                    <div className={styles.islandTitle}>เกาะที่ 2: ฤดูกาลและสภาพอากาศ</div>
-                    <div className={styles.islandTheme}>การรับมือภัยแล้ง พืชทนแล้ง และการจัดการน้ำ</div>
-                    <div className={styles.islandDetailRow}>
-                      <span className={styles.islandDetailLabel}>สถานะ</span>
-                      <span className={styles.islandDetailVal}>🔒 รอการเปิดตัว</span>
-                    </div>
-                  </div>
-
-                  {/* Island 3 */}
-                  <div className={`${styles.islandCard} ${styles.islandCardLocked}`}>
-                    <div className={styles.islandHeader}>
-                      <span className={styles.islandIcon}>🐛</span>
-                      <span className={`${styles.islandBadge} ${styles.badgeLocked}`}>เร็วๆ นี้</span>
-                    </div>
-                    <div className={styles.islandTitle}>เกาะที่ 3: ศัตรูพืชและชีววิธี</div>
-                    <div className={styles.islandTheme}>การอารักขาพืช แมลงตัวห้ำ และสมุนไพรขับไล่</div>
-                    <div className={styles.islandDetailRow}>
-                      <span className={styles.islandDetailLabel}>สถานะ</span>
-                      <span className={styles.islandDetailVal}>🔒 รอการเปิดตัว</span>
-                    </div>
-                  </div>
+                <div className={styles.sectionHeaderRow}>
+                  <h2 className={styles.sectionTitle}>
+                    <span>🗺️</span> ความคืบหน้าการผจญภัยรายเซฟ (4 บท • 41 ด่าน)
+                  </h2>
+                  <button
+                    type="button"
+                    className={styles.refreshBtn}
+                    onClick={() => refreshSlotsForUser(user.id, true)}
+                  >
+                    🔄 รีเฟรชเซฟ
+                  </button>
                 </div>
+
+                <div className={styles.slotSelectorGrid}>
+                  {[1, 2, 3].map((slotId) => {
+                    const slot = slotsData[slotId];
+                    const sum = slotSummaries[slotId];
+                    const isSelected = selectedSlot === slotId;
+                    const charName = slot?.player?.name || slot?.username || "ผู้กล้า";
+
+                    return (
+                      <button
+                        key={slotId}
+                        type="button"
+                        onClick={() => handleSelectSlot(slotId)}
+                        className={`${styles.slotSelectorCard} ${!slot ? styles.slotSelectorCardEmpty : ""} ${isSelected ? styles.slotSelectorCardSelected : ""}`}
+                      >
+                        <div className={styles.slotSelectorTop}>
+                          <span className={styles.slotSelectorTitle}>📁 ช่องเซฟที่ {slotId}</span>
+                          <span className={`${styles.slotSelectorBadge} ${slot ? styles.slotSelectorBadgeOccupied : styles.slotSelectorBadgeEmpty}`}>
+                            {slot ? "🟢 มีข้อมูลเซฟ" : "⚪ ช่องว่าง"}
+                          </span>
+                        </div>
+                        {slot ? (
+                          <div className={styles.slotSelectorMeta}>
+                            <div>👑 {charName}</div>
+                            <div>🏝️ ผ่าน {sum.clearedCount}/4 เกาะ • ⭐ {sum.totalScore} แต้ม</div>
+                          </div>
+                        ) : (
+                          <div className={styles.slotSelectorMeta}>
+                            ว่างเปล่า — ไม่มีข้อมูลเซฟ
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedSlot === null && (
+                  <div className={styles.slotStateCard}>
+                    <div className={styles.slotStateIcon}>👆</div>
+                    <div className={styles.slotStateTitle}>
+                      กรุณากดเลือก &ldquo;ช่องเซฟที่ 1, 2 หรือ 3&rdquo; ด้านบน
+                    </div>
+                    <div className={styles.slotStateDesc}>
+                      ความคืบหน้าทั้ง 4 เกาะ 41 ด่านจะแสดงแยกตามช่องเซฟที่คุณเลือก เพื่อป้องกันข้อมูลแต่ละเซฟปะปนกัน
+                    </div>
+                  </div>
+                )}
+
+                {selectedSlot !== null && !activeSlotObj && (
+                  <div className={styles.slotStateCard}>
+                    <div className={styles.slotStateIcon}>🗑️</div>
+                    <div className={styles.slotStateTitle}>
+                      ช่องเซฟที่ {selectedSlot} ไม่มีข้อมูลความคืบหน้า
+                    </div>
+                    <div className={styles.slotStateDesc}>
+                      ช่องเซฟนี้ยังว่างอยู่ หรือถูกลบข้อมูลออกไปแล้ว ความคืบหน้า ด่าน และคะแนนทั้งหมดของช่องนี้จึงหายไปทั้งหมด
+                    </div>
+                    <Link href="/game" className={styles.saveSyncLink}>
+                      ➕ ไปหน้าเกมเพื่อสร้างเซฟใหม่
+                    </Link>
+                  </div>
+                )}
+
+                {selectedSlot !== null && activeSlotObj && (
+                  <>
+                    <div className={styles.saveSyncBanner}>
+                      <span>
+                        💾 <b>ช่องเซฟที่ {selectedSlot}</b> • 👑 <b>{activeSlotObj.player?.name || activeSlotObj.username || "ผู้กล้า"}</b> • 📍 {activeSlotObj.currentRoomName || "เกาะการเกษตร"}
+                        {activeSlotObj.updatedAt ? ` • อัปเดต ${new Date(activeSlotObj.updatedAt).toLocaleString("th-TH")}` : ""}
+                      </span>
+                      <Link href="/game" className={styles.saveSyncLink}>
+                        🎮 เล่นต่อในเกม
+                      </Link>
+                    </div>
+
+                    <div className={styles.islandGrid}>
+                      {islandCards.map((card) => {
+                        const cardClass = card.cleared
+                          ? styles.islandCardCleared
+                          : card.unlocked
+                            ? styles.islandCardActive
+                            : styles.islandCardLocked;
+
+                        let badgeClass = styles.badgeLocked;
+                        let badgeText = "🔒 รอปลดล็อก";
+                        if (card.cleared) {
+                          badgeClass = styles.badgePassed;
+                          badgeText = "ผ่านแล้ว 🎉";
+                        } else if (card.inProgress) {
+                          badgeClass = styles.badgeProgress;
+                          badgeText = "🧭 กำลังผจญภัย";
+                        } else if (card.unlocked) {
+                          badgeClass = styles.badgeReady;
+                          badgeText = "⚔️ พร้อมลุย";
+                        }
+
+                        const scoreText = card.chAssess.skippedByMastery
+                          ? `ก่อนเรียน ${card.chAssess.preTest}/10 · ข้ามบท`
+                          : card.rec?.bossScore !== null && card.rec?.bossScore !== undefined
+                          ? `${card.rec.bossScore} แต้ม`
+                          : card.chAssess.postTest !== null && card.chAssess.postTest !== undefined
+                            ? `ควิซ ${card.chAssess.postTest}/10`
+                            : card.chAssess.preTest !== null && card.chAssess.preTest !== undefined
+                              ? `Pre-Test ${card.chAssess.preTest}/10`
+                              : "—";
+
+                        const trophyText = card.rec?.trophy
+                          ? `🏆 ${card.rec.trophy}`
+                          : card.chAssess.skippedByMastery
+                            ? "⚡ ผ่านตั้งแต่ Pre-Test"
+                            : card.chAssess.bestRank
+                              ? `🏆 แรงก์ ${card.chAssess.bestRank}`
+                              : card.cleared
+                                ? `🏆 พิชิตบทที่ ${card.chapter}`
+                                : card.unlocked
+                                  ? `พร้อมท้าดวลบทที่ ${card.chapter}`
+                                  : `ผ่านบอส ${ISLAND_CHAPTERS[card.chapter - 2]?.title || `บทที่ ${card.chapter - 1}`} เพื่อปลดล็อก`;
+
+                        return (
+                          <div key={card.chapter} className={`${styles.islandCard} ${cardClass}`}>
+                            <div className={styles.islandHeader}>
+                              <span className={styles.islandIcon}>{card.icon}</span>
+                              <span className={`${styles.islandBadge} ${badgeClass}`}>{badgeText}</span>
+                            </div>
+
+                            <div className={styles.islandChapterTag}>{card.chapterTag}</div>
+                            <div className={styles.islandTitle}>{card.title}</div>
+                            <div className={styles.islandTheme}>{card.theme}</div>
+
+                            <div className={styles.islandProgressTrack} title={`ความคืบหน้าด่าน ${card.progressPct}%`}>
+                              <div className={styles.islandProgressFill} style={{ width: `${card.progressPct}%` }} />
+                            </div>
+
+                            <div className={styles.islandDetailRow}>
+                              <span className={styles.islandDetailLabel}>บอสประจำเกาะ</span>
+                              <span className={styles.islandDetailVal}>{card.bossName}</span>
+                            </div>
+                            <div className={styles.islandDetailRow}>
+                              <span className={styles.islandDetailLabel}>ด่าน / มินิเกม</span>
+                              <span className={styles.islandDetailVal}>
+                                {card.cleared
+                                  ? `ครบ ${card.stageCount}/${card.stageCount} มินิเกม • พิชิตบอสแล้ว`
+                                  : `${card.displayStagesCleared}/${card.stageCount} มินิเกม (${card.totalMaps} แผนที่)`}
+                              </span>
+                            </div>
+                            <div className={styles.islandDetailRow}>
+                              <span className={styles.islandDetailLabel}>คะแนนบอส</span>
+                              <span className={styles.islandDetailVal}>{scoreText}</span>
+                            </div>
+                            <div className={styles.islandDetailRow}>
+                              <span className={styles.islandDetailLabel}>ถ้วยรางวัล / สถานะ</span>
+                              <span className={styles.islandDetailVal}>{trophyText}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}

@@ -7,7 +7,9 @@ async function checkAdmin() {
   if (!session || !session.user || session.user.role !== 'admin') {
     return null;
   }
-  return session.user;
+  // A previously issued session may outlive a change to the player's role.
+  const result = await query("SELECT role FROM users WHERE id = ? LIMIT 1", [session.user.id]);
+  return result.rows[0]?.role === 'admin' ? session.user : null;
 }
 
 export async function GET(req) {

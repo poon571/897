@@ -9,6 +9,8 @@ async function init() {
         username VARCHAR(255) NOT NULL UNIQUE,
         email VARCHAR(255) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
+        display_name VARCHAR(255),
+        role VARCHAR(50) NOT NULL DEFAULT 'user',
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
     `);
@@ -20,6 +22,8 @@ async function init() {
         user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
         player_name VARCHAR(255) NOT NULL,
         score INTEGER NOT NULL,
+        total_questions INTEGER DEFAULT 10,
+        time_spent_seconds INTEGER DEFAULT 0,
         island_completed VARCHAR(255),
         trophy VARCHAR(255) NOT NULL,
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP

@@ -9,8 +9,10 @@ export async function GET(req) {
     const error = searchParams.get("error");
 
     const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host;
-    const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
-    const appBaseUrl = isLocal ? `http://${host}` : `https://897-three.vercel.app`;
+    const isLocal = /^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/i.test(host);
+    const normalizedLocalHost = host.replace(/^127\.0\.0\.1(?=:|\/|$)/, "localhost");
+    const canonicalCloudBase = (process.env.NEXT_PUBLIC_APP_URL || "https://897-three.vercel.app").replace(/\/+$/, "");
+    const appBaseUrl = isLocal ? `http://${normalizedLocalHost}` : canonicalCloudBase;
 
     if (error || !code) {
       return NextResponse.redirect(new URL("/auth/login?error=google_cancelled", appBaseUrl));
@@ -18,7 +20,7 @@ export async function GET(req) {
 
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    const redirectUri = `${appBaseUrl}/api/auth/callback/google`;
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${appBaseUrl}/api/auth/callback/google`;
 
     // 1. Exchange authorization code for access token
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {

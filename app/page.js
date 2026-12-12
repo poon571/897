@@ -1,10 +1,13 @@
 import Link from "next/link";
+import packageInfo from "../package.json";
 import Image from "next/image";
 import styles from "../styles/landing.module.css";
 import Navbar from "../components/landing/Navbar";
 import ParticlesCanvas from "../components/landing/ParticlesCanvas";
 import { AnimatedCounter, Reveal } from "../components/landing/Animations";
 import HeroButtons from "../components/landing/HeroButtons";
+
+const release = packageInfo.version.split("-")[0];
 
 export default function Home() {
   return (
@@ -24,7 +27,7 @@ export default function Home() {
         <ParticlesCanvas />
 
         <div className={styles.heroContent}>
-          <div className={styles.heroBadge}>🎮 เกมการเรียนรู้เกษตรกรรม</div>
+          <div className={styles.heroBadge}> เกมการเรียนรู้เกษตรกรรม • BETA v{release}</div>
           <h1 className={styles.heroTitle}>
             ผจญภัยสู่โลก<br />
             <span className={styles.highlight}>เกษตรกรรม</span>
@@ -32,7 +35,7 @@ export default function Home() {
           </h1>
           <p className={styles.heroDesc}>
             เรียนรู้ความรู้ด้านเกษตรกรรมผ่านการผจญภัยอันน่าตื่นเต้น
-            ต่อสู้กับบอสแห่งความไม่รู้ พิชิต 3 เกาะ เก็บสะสมความรู้ไปด้วยกัน!
+            ต่อสู้กับบอสแห่งความไม่รู้ พิชิต 4 เกาะ เก็บสะสมความรู้ไปด้วยกัน!
           </p>
           <HeroButtons />
         </div>
@@ -69,9 +72,9 @@ export default function Home() {
             
             <Reveal type="revealRight">
               <div className={styles.aboutText}>
-                <h3>🌱 เรียนรู้ผ่านการผจญภัย</h3>
+                <h3> เรียนรู้ผ่านการผจญภัย</h3>
                 <p>
-                  สำรวจ 3 เกาะลึกลับ แต่ละเกาะเต็มไปด้วยความรู้ด้านเกษตรกรรมที่แตกต่างกัน
+                  สำรวจ 4 เกาะลึกลับ แต่ละเกาะเต็มไปด้วยความรู้ด้านเกษตรกรรมที่แตกต่างกัน
                   ตั้งแต่พื้นฐานการเพาะปลูก ไปจนถึงการจัดการศัตรูพืช
                 </p>
                 <p>
@@ -81,16 +84,16 @@ export default function Home() {
 
                 <div className={styles.aboutStats}>
                   <div className={styles.statItem}>
-                    <AnimatedCounter target={3} />
+                    <AnimatedCounter target={4} />
                     <span className={styles.statLabel}>เกาะผจญภัย</span>
                   </div>
                   <div className={styles.statItem}>
-                    <AnimatedCounter target={35} suffix="+" />
-                    <span className={styles.statLabel}>คำถามท้าทาย</span>
+                    <AnimatedCounter target={40} />
+                    <span className={styles.statLabel}>คำถามบอส</span>
                   </div>
                   <div className={styles.statItem}>
-                    <AnimatedCounter target={100} suffix="%" />
-                    <span className={styles.statLabel}>สนุกสนาน</span>
+                    <AnimatedCounter target={38} />
+                    <span className={styles.statLabel}>มินิเกม</span>
                   </div>
                 </div>
               </div>
@@ -117,9 +120,9 @@ export default function Home() {
                 <div className={styles.featureIcon}>
                   <Image src="/images/feature_explore.png" alt="สำรวจเกาะ" width={80} height={80} />
                 </div>
-                <h3>🗺️ สำรวจ 3 เกาะ</h3>
+                <h3> สำรวจ 4 เกาะ</h3>
                 <p>
-                  ผจญภัยไปในเกาะเกษตรกรรม เกาะพืชพรรณ และเกาะฤดูกาล
+                  ผจญภัยบนเกาะเกษตรกรรม เกาะพืชพรรณ เกาะฤดูกาล และเกาะแห่งศัตรูพืช
                   แต่ละเกาะมีเนื้อเรื่องและความรู้เฉพาะตัว
                 </p>
               </div>
@@ -130,7 +133,7 @@ export default function Home() {
                 <div className={styles.featureIcon}>
                   <Image src="/images/feature_learn.png" alt="เรียนรู้ความรู้" width={80} height={80} />
                 </div>
-                <h3>📚 สะสมความรู้</h3>
+                <h3> สะสมความรู้</h3>
                 <p>
                   รวบรวมความรู้ด้านเกษตรลงในสมุดบันทึก
                   จากการพูดคุยกับ NPC และการผจญภัยในแต่ละพื้นที่
@@ -143,7 +146,7 @@ export default function Home() {
                 <div className={styles.featureIcon}>
                   <Image src="/images/feature_challenge.png" alt="ต่อสู้กับบอส" width={80} height={80} />
                 </div>
-                <h3>⚔️ ท้าทายบอส</h3>
+                <h3> ท้าทายบอส</h3>
                 <p>
                   ปราบบอส "ปีศาจแห่งความไม่รู้" ด้วยการตอบคำถามเกษตรกรรม
                   ยิ่งตอบถูกมาก ยิ่งได้ถ้วยรางวัลสูง!
@@ -157,17 +160,17 @@ export default function Home() {
       <section className={`${styles.section} ${styles.ctaSection}`} id="cta">
         <Reveal>
           <div className={styles.ctaBox}>
-            <h2>พร้อมที่จะเริ่มผจญภัยหรือยัง? 🌾</h2>
+            <h2>พร้อมที่จะเริ่มผจญภัยหรือยัง? </h2>
             <p>สมัครสมาชิกฟรี แล้วเริ่มต้นการเดินทางสู่โลกเกษตรกรรมแห่งอนาคต</p>
             <Link href="/auth/register" className={styles.btnCta}>
-              ✨ เริ่มต้นใช้งานเลย
+               เริ่มต้นใช้งานเลย
             </Link>
           </div>
         </Reveal>
       </section>
 
       <footer className={styles.landingFooter}>
-        <p>© 2026 <Link href="/">Harvest Frontier</Link> — เกมเรียนรู้เกษตรกรรมแห่งอนาคต 🌾</p>
+        <p>© 2026 <Link href="/">Harvest Frontier</Link> (Beta v{release}) — เกมเรียนรู้เกษตรกรรมแห่งอนาคต </p>
       </footer>
     </>
   );

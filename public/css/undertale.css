@@ -91,6 +91,82 @@
   font-size: 18px;
 }
 
+/* Centered Modal Popup for Undertale Name Confirmation */
+#undertale-confirm-box {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10, 15, 28, 0.98);
+  border: 3px solid var(--gold-highlight, #ffdf6d);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 223, 109, 0.45);
+  border-radius: 14px;
+  padding: 32px 48px;
+  z-index: 2000;
+  text-align: center;
+  min-width: 420px;
+  max-width: 90vw;
+  backdrop-filter: blur(12px);
+  animation: confirmPopupCenter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes confirmPopupCenter {
+  from { opacity: 0; transform: translate(-50%, -44%) scale(0.88); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+#undertale-confirm-box p {
+  font-family: "Chakra Petch", "Prompt", sans-serif;
+  font-size: 22px !important;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 24px !important;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+#undertale-confirm-box .undertale-choices {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 12px;
+}
+
+#undertale-confirm-box .undertale-choice {
+  font-family: "Chakra Petch", "Prompt", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 12px 30px;
+  border-radius: 8px;
+  border: 2px solid #334155;
+  background: #111827;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+#undertale-confirm-box .undertale-choice:hover {
+  border-color: #00f5d4;
+  color: #fff;
+  transform: scale(1.04);
+}
+
+#undertale-confirm-box .undertale-choice.active {
+  color: #0f172a !important;
+  background: #00f5d4 !important;
+  border-color: #00f5d4 !important;
+  box-shadow: 0 0 25px rgba(0, 245, 212, 0.7) !important;
+  transform: scale(1.08) !important;
+}
+
+.undertale-confirm-hint {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #94a3b8;
+  letter-spacing: 0.8px;
+}
+
 .undertale-keyboard {
   display: flex;
   flex-direction: column;

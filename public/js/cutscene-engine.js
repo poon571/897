@@ -1,0 +1,708 @@
+/* ==============================================================================
+   HARVEST FRONTIER — PHASE 4: REUSABLE CUTSCENE SYSTEM (v2.7.0)
+   Clean lifecycle (preparing/playing/finishing/completed/skipped/cancelled),
+   Thai grapheme-cluster typewriter dialogue, single-shot endpoints, save-safe
+   cutscenesSeen flags, and Story Journal non-mutating Replay support.
+   ============================================================================== */
+(function (global) {
+  "use strict";
+  if (global.__HF_CUTSCENE_ENGINE_APPLIED__) return;
+
+  function splitThaiGraphemes(text) {
+    const str = String(text || "");
+    if (!str) return [""];
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      try {
+        const seg = new Intl.Segmenter("th", { granularity: "grapheme" });
+        return Array.from(seg.segment(str), (s) => s.segment);
+      } catch (e) {}
+    }
+    // Fallback combining-mark grouping for Thai vowels & tone marks
+    const clusters = [];
+    const combiningRe = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0300-\u036F]/;
+    for (const ch of str) {
+      if (clusters.length > 0 && combiningRe.test(ch)) {
+        clusters[clusters.length - 1] += ch;
+      } else {
+        clusters.push(ch);
+      }
+    }
+    return clusters;
+  }
+
+  function prefersReducedMotion() {
+    return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function ensureCutsceneDOM() {
+    if (typeof document === "undefined" || typeof document.getElementById !== "function") return null;
+    let bar = document.getElementById("cutscene-hud-bar");
+    if (bar) return bar;
+    const uiLayer = document.getElementById("ui-layer") || document.body;
+    if (!uiLayer || typeof document.createElement !== "function" || typeof uiLayer.appendChild !== "function") return null;
+
+    bar = document.createElement("div");
+    bar.id = "cutscene-hud-bar";
+    bar.className = "cutscene-hud-bar hidden";
+    bar.innerHTML =
+      `<div class="cutscene-letterbox cutscene-letterbox-top" aria-hidden="true"></div>` +
+      `<div class="cutscene-letterbox cutscene-letterbox-bottom" aria-hidden="true"></div>` +
+      `<div class="cutscene-controls-bar">` +
+      `  <span id="cutscene-scene-tag" class="cutscene-scene-tag">🎬 คัตซีนเนื้อเรื่อง</span>` +
+      `  <button id="btn-cutscene-skip" type="button" class="cutscene-skip-btn" title="ข้ามฉากคัตซีน [Esc]">⏭️ ข้ามฉาก [Esc]</button>` +
+      `</div>`;
+    uiLayer.appendChild(bar);
+    return bar;
+  }
+
+  function buildSceneCatalog(engine, ctxData) {
+    const heroName = (engine.player && engine.player.name) || "ผู้กล้า";
+    const startX = (engine.player && typeof engine.player.x === "number") ? engine.player.x : 150;
+    const score = (ctxData && typeof ctxData.score === "number") ? ctxData.score : 8;
+    const grade = (ctxData && ctxData.grade) ? ctxData.grade : (score === 10 ? "S (สมบูรณ์แบบ)" : score >= 8 ? "A (ยอดเยี่ยม)" : "B (ผ่านเกณฑ์)");
+
+    return {
+      ch1_intro: {
+        id: "ch1_intro",
+        title: "🌱 บทนำ : ก้าวแรกสู่เกาะการเกษตร",
+        roomId: "holy_chapel",
+        commands: [
+          { type: "fade", alpha: 0.9, durationMs: 280 },
+          { type: "wait", ms: 160 },
+          { type: "camera", x: 180, speed: 5 },
+          { type: "fade", alpha: 0, durationMs: 380 },
+          { type: "moveActor", target: "player", x: Math.min(460, Math.max(240, startX + 110)), speed: 3.5 },
+          { type: "face", target: "player", facingRight: true },
+          { type: "anim", target: "player", state: "interact", duration: 18 },
+          {
+            type: "dialogue",
+            speaker: heroName,
+            icon: "🌱",
+            lines: [
+              "เช้าวันใหม่บนเกาะการเกษตรลอยฟ้า... กลิ่นดินและต้นกล้าชวนให้ออกสำรวจแล้ว!",
+              "ลองคุยกับปราชญ์ประจำด่านและทดสอบความรู้ที่โต๊ะวิจัยทั้ง 10 ด่านกันเลย!"
+            ]
+          },
+          { type: "camera", x: 0, speed: 6 }
+        ]
+      },
+      ch1_boss_intro: {
+        id: "ch1_boss_intro",
+        title: "👹 เผชิญหน้าปีศาจแห่งความไม่รู้",
+        roomId: "boss_ruins",
+        commands: [
+          { type: "camera", x: 380, speed: 7 },
+          { type: "face", target: "player", facingRight: true },
+          { type: "sfx", method: "playWrong" },
+          { type: "anim", target: "boss", state: "cast", duration: 36 },
+          {
+            type: "dialogue",
+            speaker: "ปีศาจแห่งความไม่รู้ (The Demon of Ignorance)",
+            icon: "👹",
+            lines: [
+              "ฮ่าๆๆ! เจ้ามนุษย์ผู้ดิ้นรน... เจ้าบุกมาถึงส่วนลึกของแดนล่มสลายนี้เพื่อประชันกับข้าอย่างนั้นรึ?!",
+              "ข้าคือ 'ปีศาจแห่งความไม่รู้' (The Demon of Ignorance)... ความไม่รู้คือต้นตอของดินเสื่อมโทรม โรคพืชระบาด ภัยแล้ง และความอดอยากทั้งปวง!",
+              "คิดหรือว่าภูมิปัญญาการเกษตรพื้นฐานจากทั้ง 10 ด่านของเจ้าจะหยุดยั้งความไม่รู้ได้?",
+              "จงตอบ 10 มหาคำถามประชันปัญญากับข้า... หากเจ้าพ่ายแพ้ แดนกสิกรรมจะล่มสลายตลอดกาล!"
+            ]
+          }
+        ]
+      },
+      ch1_boss_victory: {
+        id: "ch1_boss_victory",
+        title: "✨ ชัยชนะเหนือแดนล่มสลาย & เปิดประตูบทที่ 2",
+        roomId: "boss_ruins",
+        commands: [
+          { type: "camera", x: 350, speed: 7 },
+          { type: "sfx", method: "playVictory" },
+          { type: "anim", target: "boss", state: "defeat", duration: 60 },
+          {
+            type: "dialogue",
+            speaker: "ปีศาจแห่งความไม่รู้ (The Demon of Ignorance)",
+            icon: "👹",
+            lines: [
+              `ชิ...! ตอบถูกถึง ${score} จาก 10 ข้อ (เกรด ${grade}) เชียวรึ?! ยอมรับก็ได้ว่าเจ้าพอมีกึ๋นและภูมิปัญญาการเกษตรติดตัวอยู่บ้าง ไม่ได้โง่เขลาเบาปัญญาเหมือนพวกชาวบ้านพวกนั้น!`,
+              "แต่อย่าเพิ่งเหลิงได้ใจไปหน่อยเลยเจ้ามนุษย์! 'เกาะการเกษตร (บทที่ 1)' แห่งนี้เป็นเพียงแค่จุดเริ่มต้นเท่านั้น... บัดนี้คำสาปของข้าได้กัดกร่อน 'เกาะพืชพรรณ (บทที่ 2)' และ 'เกาะฤดูกาล (บทที่ 3)' จนพังพินาศไปหมดแล้ว!",
+              "ข้าได้ทิ้งขุนพลเอก 'อสูรพฤกษาต้องสาป' ให้เฝ้าด่านที่ 10 ของเกาะพืชพรรณไว้ ส่วนข้าจะหนีไปรอขยี้เจ้าอยู่ที่เกาะสุดท้าย — 'บทที่ 4 : เกาะแห่งศัตรูพืช'! ถ้าแน่จริงก็ก้าวผ่านประตูมิติด้านขวาตามข้ามาสิ ฮ่าๆๆๆ!"
+            ]
+          }
+        ]
+      }
+    };
+  }
+
+  function applyCutsceneEngine(Engine) {
+    if (global.__HF_CUTSCENE_ENGINE_APPLIED__) return;
+    const proto = Engine.prototype;
+
+    const origResetProgress = proto.resetGameProgressState;
+    const origSaveSlot = proto.saveCurrentSlot;
+    const origContinueSlot = proto.continueGameInSlot;
+    const origFinishCustom = proto.finishCustomizationAndPlay;
+    const origStartBossConfrontation = proto.startBossConfrontation;
+    const origFinishQuizSession = proto.finishQuizSession;
+    const origOpenDialogue = proto.openDialogue;
+    const origCloseDialogue = proto.closeDialogue;
+    const origUpdate = proto.update;
+    const origDraw = proto.draw;
+    const origRenderStoryJournal = proto.renderStoryJournal;
+    const origReturnToMenu = proto.returnToMainMenu;
+    const origDestroy = proto.destroy;
+
+    proto._initCutsceneDirector = function () {
+      if (!this.cutscenesSeen) this.cutscenesSeen = {};
+      if (!this.cutsceneDirector) {
+        this.cutsceneDirector = {
+          status: "idle", // idle | preparing | playing | finishing
+          outcome: null,  // completed | skipped | cancelled | failed
+          sceneId: null,
+          commands: [],
+          cmdIdx: 0,
+          waitMs: 0,
+          fadeAlpha: 0,
+          fadeStart: 0,
+          fadeTarget: 0,
+          fadeElapsed: 0,
+          fadeDuration: 0,
+          isReplay: false,
+          snapshot: null,
+          onDone: null,
+          endpointCalled: false
+        };
+      }
+      if (!this._dialogueTypeState) {
+        this._dialogueTypeState = {
+          clusters: [],
+          shownCount: 0,
+          fullText: "",
+          finished: true,
+          tickAccum: 0
+        };
+      }
+      const bar = ensureCutsceneDOM();
+      if (bar && !bar._csBound) {
+        bar._csBound = true;
+        const skipBtn = document.getElementById("btn-cutscene-skip");
+        if (skipBtn) {
+          skipBtn.addEventListener("click", () => this.skipActiveCutscene());
+        }
+      }
+    };
+
+    proto._setTypewriterLine = function (text) {
+      if (!this._dialogueTypeState) this._initCutsceneDirector();
+      const raw = String(text || "");
+      const clusters = splitThaiGraphemes(raw);
+      const instant = prefersReducedMotion() || clusters.length <= 2;
+      this._dialogueTypeState = {
+        clusters,
+        shownCount: instant ? clusters.length : 1,
+        fullText: raw,
+        finished: instant,
+        tickAccum: 0
+      };
+      if (typeof document !== "undefined") {
+        const textEl = document.getElementById("dialogue-text-stream");
+        if (textEl) {
+          textEl.innerText = instant ? raw : (clusters[0] || "");
+        }
+      }
+    };
+
+    proto._tickDialogueTypewriter = function (dtMs) {
+      const ts = this._dialogueTypeState;
+      if (!ts || ts.finished) return;
+      ts.tickAccum += dtMs || 16.67;
+      // 24 clusters/sec for brisk readable Thai text
+      const step = Math.floor(ts.tickAccum / 28);
+      if (step <= 0) return;
+      ts.tickAccum -= step * 28;
+      ts.shownCount = Math.min(ts.clusters.length, ts.shownCount + step);
+      if (ts.shownCount >= ts.clusters.length) {
+        ts.finished = true;
+      }
+      if (typeof document !== "undefined") {
+        const textEl = document.getElementById("dialogue-text-stream");
+        if (textEl) {
+          textEl.innerText = ts.finished ? ts.fullText : ts.clusters.slice(0, ts.shownCount).join("");
+        }
+      }
+    };
+
+    proto.openDialogue = function (speaker, text, icon) {
+      this._initCutsceneDirector();
+      const res = typeof origOpenDialogue === "function" ? origOpenDialogue.apply(this, arguments) : undefined;
+      if (this.dialogueLines && this.dialogueLines.length > 0) {
+        this._setTypewriterLine(this.dialogueLines[0]);
+      }
+      return res;
+    };
+
+    proto.closeDialogue = function () {
+      this._initCutsceneDirector();
+      // First press completes current typing line instead of skipping ahead!
+      if (this._dialogueTypeState && !this._dialogueTypeState.finished) {
+        this._dialogueTypeState.shownCount = this._dialogueTypeState.clusters.length;
+        this._dialogueTypeState.finished = true;
+        if (typeof document !== "undefined") {
+          const textEl = document.getElementById("dialogue-text-stream");
+          if (textEl) textEl.innerText = this._dialogueTypeState.fullText;
+        }
+        return;
+      }
+
+      const prevIdx = this.dialogueIndex || 0;
+      const linesLen = Array.isArray(this.dialogueLines) ? this.dialogueLines.length : 0;
+      const advancingToNextLine = prevIdx + 1 < linesLen;
+
+      const res = typeof origCloseDialogue === "function" ? origCloseDialogue.apply(this, arguments) : undefined;
+
+      if (advancingToNextLine && this.dialogueLines && this.dialogueLines[this.dialogueIndex]) {
+        this._setTypewriterLine(this.dialogueLines[this.dialogueIndex]);
+      }
+      return res;
+    };
+
+    proto.startCutsceneScene = function (sceneId, opts = {}) {
+      this._initCutsceneDirector();
+      const cd = this.cutsceneDirector;
+      if (cd.status === "preparing" || cd.status === "playing" || cd.status === "finishing") {
+        return false; // Prevent overlapping scenes
+      }
+
+      const catalog = buildSceneCatalog(this, opts.data);
+      const spec = catalog[sceneId];
+      if (!spec) {
+        cd.status = "idle";
+        cd.outcome = "failed";
+        return false;
+      }
+
+      cd.status = "preparing";
+      cd.outcome = null;
+      cd.sceneId = sceneId;
+      cd.commands = spec.commands.map((c) => ({ ...c }));
+      cd.cmdIdx = -1;
+      cd.waitMs = 0;
+      cd.fadeAlpha = 0;
+      cd.fadeDuration = 0;
+      cd.isReplay = Boolean(opts.isReplay);
+      cd.onDone = typeof opts.onComplete === "function" ? opts.onComplete : null;
+      cd.endpointCalled = false;
+
+      // Clear held keys immediately
+      if (this.keys) {
+        Object.keys(this.keys).forEach((k) => { this.keys[k] = false; });
+      }
+      if (this.player) {
+        this.player.vx = 0;
+        this.player.dx = 0;
+      }
+
+      // Snapshot player/camera/room for clean non-mutating Replay
+      cd.snapshot = {
+        gameState: this.gameState === "CUTSCENE" ? "PLAYING" : this.gameState,
+        currentRoomId: this.currentRoomId,
+        playerX: this.player ? this.player.x : 150,
+        playerY: this.player ? this.player.y : 392,
+        facingRight: this.player ? this.player.facingRight : true,
+        cameraX: this.cameraX || 0,
+        bossDefeatAnim: this.bossDefeatAnim || 0,
+        bossCastTimer: this.bossCastTimer || 0
+      };
+
+      if (opts.isReplay && spec.roomId && this.currentRoomId !== spec.roomId && typeof this.loadRoom === "function") {
+        this.loadRoom(spec.roomId);
+      }
+
+      if (typeof document !== "undefined") {
+        const bar = document.getElementById("cutscene-hud-bar");
+        const tag = document.getElementById("cutscene-scene-tag");
+        if (tag) tag.innerText = spec.title;
+        if (bar) bar.classList.remove("hidden");
+      }
+
+      this.gameState = "CUTSCENE";
+      this.resumeState = "CUTSCENE";
+      cd.status = "playing";
+      this._stepCutsceneDirector();
+      return true;
+    };
+
+    proto._stepCutsceneDirector = function () {
+      const cd = this.cutsceneDirector;
+      if (!cd || cd.status !== "playing") return;
+
+      cd.cmdIdx++;
+      if (cd.cmdIdx >= cd.commands.length) {
+        this._finishCutsceneDirector("completed");
+        return;
+      }
+
+      const cmd = cd.commands[cd.cmdIdx];
+      cd.waitMs = 0;
+
+      if (cmd.type === "fade") {
+        cd.fadeStart = cd.fadeAlpha;
+        cd.fadeTarget = typeof cmd.alpha === "number" ? cmd.alpha : 0;
+        cd.fadeElapsed = 0;
+        cd.fadeDuration = prefersReducedMotion() ? 0 : Math.max(0, cmd.durationMs || 250);
+        if (cd.fadeDuration === 0) {
+          cd.fadeAlpha = cd.fadeTarget;
+          this._stepCutsceneDirector();
+        }
+      } else if (cmd.type === "wait") {
+        cd.waitMs = prefersReducedMotion() ? Math.min(80, cmd.ms || 0) : Math.max(0, cmd.ms || 0);
+        if (cd.waitMs === 0) this._stepCutsceneDirector();
+      } else if (cmd.type === "camera") {
+        if (prefersReducedMotion()) {
+          this.cameraX = Math.max(0, Math.round(cmd.x || 0));
+          this._stepCutsceneDirector();
+        } else {
+          cd.targetCamX = Math.max(0, Math.round(cmd.x || 0));
+          cd.camSpeed = cmd.speed || 5;
+        }
+      } else if (cmd.type === "moveActor") {
+        if (cmd.target === "player" && this.player) {
+          if (prefersReducedMotion()) {
+            this.player.x = cmd.x;
+            this.player.state = "idle";
+            this._stepCutsceneDirector();
+          } else {
+            cd.actorTargetX = cmd.x;
+            cd.actorSpeed = cmd.speed || 3;
+          }
+        } else {
+          this._stepCutsceneDirector();
+        }
+      } else if (cmd.type === "face") {
+        if (cmd.target === "player" && this.player) {
+          this.player.facingRight = cmd.facingRight !== false;
+        }
+        this._stepCutsceneDirector();
+      } else if (cmd.type === "anim") {
+        if (cmd.target === "player" && this.player) {
+          this.player._interactTimer = cmd.duration || 18;
+        } else if (cmd.target === "boss") {
+          if (cmd.state === "cast") this.bossCastTimer = cmd.duration || 36;
+          if (cmd.state === "defeat") this.bossDefeatAnim = cmd.duration || 60;
+        }
+        this._stepCutsceneDirector();
+      } else if (cmd.type === "sfx") {
+        if (this.sound && cmd.method && typeof this.sound[cmd.method] === "function") {
+          this.sound[cmd.method]();
+        }
+        this._stepCutsceneDirector();
+      } else if (cmd.type === "dialogue") {
+        this.resumeState = "CUTSCENE";
+        this.onDialogueEnd = () => {
+          this.onDialogueEnd = null;
+          if (cd.status === "playing") {
+            this.gameState = "CUTSCENE";
+            this._stepCutsceneDirector();
+          }
+        };
+        this.openDialogue(cmd.speaker, cmd.lines, cmd.icon);
+      } else if (cmd.type === "confirm") {
+        this._stepCutsceneDirector();
+      } else {
+        this._stepCutsceneDirector();
+      }
+    };
+
+    proto._tickCutsceneDirector = function (dtMs) {
+      const cd = this.cutsceneDirector;
+      if (!cd || cd.status !== "playing") return;
+      const cmd = cd.commands[cd.cmdIdx];
+      if (!cmd) return;
+
+      if (cmd.type === "fade") {
+        cd.fadeElapsed += dtMs;
+        const p = cd.fadeDuration > 0 ? Math.min(1, cd.fadeElapsed / cd.fadeDuration) : 1;
+        cd.fadeAlpha = cd.fadeStart + (cd.fadeTarget - cd.fadeStart) * p;
+        if (p >= 1) this._stepCutsceneDirector();
+      } else if (cmd.type === "wait") {
+        cd.waitMs -= dtMs;
+        if (cd.waitMs <= 0) this._stepCutsceneDirector();
+      } else if (cmd.type === "camera") {
+        const diff = cd.targetCamX - (this.cameraX || 0);
+        const step = (cd.camSpeed || 5) * (dtMs / 16.67);
+        if (Math.abs(diff) <= step) {
+          this.cameraX = cd.targetCamX;
+          this._stepCutsceneDirector();
+        } else {
+          this.cameraX += Math.sign(diff) * step;
+        }
+      } else if (cmd.type === "moveActor" && this.player) {
+        const diff = cd.actorTargetX - this.player.x;
+        const step = (cd.actorSpeed || 3) * (dtMs / 16.67);
+        if (Math.abs(diff) <= step) {
+          this.player.x = cd.actorTargetX;
+          this.player.state = "idle";
+          this._stepCutsceneDirector();
+        } else {
+          this.player.state = "walk";
+          this.player.facingRight = diff > 0;
+          this.player.x += Math.sign(diff) * step;
+          this.player.frameCount = (this.player.frameCount || 0) + 1;
+        }
+      }
+    };
+
+    proto._finishCutsceneDirector = function (outcome) {
+      const cd = this.cutsceneDirector;
+      if (!cd || cd.status === "idle" || cd.status === "finishing") return;
+      cd.status = "finishing";
+      cd.outcome = outcome;
+      cd.fadeAlpha = 0;
+
+      this.onDialogueEnd = null;
+      this.dialogueLines = [];
+      this.dialogueIndex = 0;
+      if (this._dialogueTypeState) this._dialogueTypeState.finished = true;
+
+      if (typeof document !== "undefined") {
+        const bar = document.getElementById("cutscene-hud-bar");
+        if (bar) bar.classList.add("hidden");
+        const boxEl = document.getElementById("dialogue-box");
+        if (boxEl) boxEl.classList.add("hidden");
+      }
+
+      if (this.player) {
+        this.player.state = "idle";
+        this.player.vx = 0;
+        this.player.dx = 0;
+      }
+      if (this.keys) {
+        Object.keys(this.keys).forEach((k) => { this.keys[k] = false; });
+      }
+
+      const wasReplay = cd.isReplay;
+      const snap = cd.snapshot;
+      const sceneId = cd.sceneId;
+      const onDone = cd.onDone;
+      const alreadyCalled = cd.endpointCalled;
+      cd.onDone = null;
+      cd.commands = [];
+      cd.sceneId = null;
+
+      if (wasReplay && snap) {
+        if (snap.currentRoomId && this.currentRoomId !== snap.currentRoomId && typeof this.loadRoom === "function") {
+          this.loadRoom(snap.currentRoomId);
+        }
+        if (this.player) {
+          this.player.x = snap.playerX;
+          this.player.y = snap.playerY;
+          this.player.facingRight = snap.facingRight;
+          this.player.state = "idle";
+        }
+        this.cameraX = snap.cameraX;
+        this.bossDefeatAnim = snap.bossDefeatAnim || 0;
+        this.bossCastTimer = snap.bossCastTimer || 0;
+        this.resumeState = "PLAYING";
+        this.gameState = snap.gameState && snap.gameState !== "CUTSCENE" ? snap.gameState : "PLAYING";
+        cd.status = "idle";
+        if (outcome === "skipped" && typeof this.showToastFeedback === "function") {
+          this.showToastFeedback("⏭️ จบการรับชมคัตซีนย้อนหลังแล้ว", "info");
+        }
+        return;
+      }
+
+      if (outcome !== "cancelled" && sceneId) {
+        this.cutscenesSeen = this.cutscenesSeen || {};
+        this.cutscenesSeen[sceneId] = true;
+        if (typeof this.saveCurrentSlot === "function") this.saveCurrentSlot();
+      }
+
+      this.resumeState = "PLAYING";
+      this.gameState = "PLAYING";
+      cd.status = "idle";
+
+      if (outcome !== "cancelled" && !alreadyCalled && typeof onDone === "function") {
+        cd.endpointCalled = true;
+        onDone(outcome);
+      }
+    };
+
+    proto.skipActiveCutscene = function () {
+      this._initCutsceneDirector();
+      const cd = this.cutsceneDirector;
+      if (cd.status === "playing" || cd.status === "preparing") {
+        this._finishCutsceneDirector("skipped");
+      }
+    };
+
+    proto.cancelActiveCutscene = function () {
+      this._initCutsceneDirector();
+      const cd = this.cutsceneDirector;
+      if (cd.status === "playing" || cd.status === "preparing") {
+        this._finishCutsceneDirector("cancelled");
+      }
+    };
+
+    // Hook into main loop cleanly without adding a second RAF
+    proto.update = function () {
+      this._initCutsceneDirector();
+      this._tickDialogueTypewriter(this._frameDtMs || 16.67);
+
+      const cd = this.cutsceneDirector;
+      if ((this.gameState === "CUTSCENE" || (this.gameState === "DIALOGUE" && this.resumeState === "CUTSCENE")) && cd && cd.status === "playing") {
+        if ((this.bossCastTimer || 0) > 0) this.bossCastTimer--;
+        if ((this.bossDefeatAnim || 0) > 0) this.bossDefeatAnim--;
+        if (this.player && (this.player._interactTimer || 0) > 0) this.player._interactTimer--;
+        if (this.keys) Object.keys(this.keys).forEach((k) => { this.keys[k] = false; });
+        if (this.gameState === "CUTSCENE") {
+          this._tickCutsceneDirector(this._frameDtMs || 16.67);
+        }
+        return;
+      }
+      if (typeof origUpdate === "function") return origUpdate.apply(this, arguments);
+    };
+
+    proto.draw = function () {
+      const res = typeof origDraw === "function" ? origDraw.apply(this, arguments) : undefined;
+      const cd = this.cutsceneDirector;
+      if (this.ctx && cd && cd.status === "playing" && cd.fadeAlpha > 0.01) {
+        this.ctx.save();
+        this.ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, Math.max(0, cd.fadeAlpha))})`;
+        this.ctx.fillRect(0, 0, 960, 540);
+        this.ctx.restore();
+      }
+      return res;
+    };
+
+    // Real Scene Integrations
+    proto.finishCustomizationAndPlay = function () {
+      const res = typeof origFinishCustom === "function" ? origFinishCustom.apply(this, arguments) : undefined;
+      this._initCutsceneDirector();
+      if (!this.cutscenesSeen.ch1_intro && this.currentRoomId === "holy_chapel") {
+        this.startCutsceneScene("ch1_intro", { isReplay: false });
+      }
+      return res;
+    };
+
+    proto.startBossConfrontation = function () {
+      this._initCutsceneDirector();
+      if (this.gameState === "BOSS_QUIZ" || this.gameState === "DIALOGUE" || this.gameState === "CUTSCENE") return;
+      this.startCutsceneScene("ch1_boss_intro", {
+        isReplay: false,
+        onComplete: () => {
+          this.startBossBattle();
+        }
+      });
+    };
+
+    proto.finishQuizSession = function () {
+      this._initCutsceneDirector();
+      const score = this.bossQuizScore || 0;
+      const isCh1BossWin = this.isBossBattleMode && (this.activeBossChapter || 1) === 1 && score >= 6;
+      if (!isCh1BossWin) {
+        if (typeof origFinishQuizSession === "function") return origFinishQuizSession.apply(this, arguments);
+        return;
+      }
+
+      const modal = typeof document !== "undefined" ? document.getElementById("modal-boss-quiz") : null;
+      if (modal) modal.classList.add("hidden");
+      const grade = score === 10 ? "S (สมบูรณ์แบบ)" : score >= 8 ? "A (ยอดเยี่ยม)" : "B (ผ่านเกณฑ์)";
+      if (this.sound && typeof this.sound.playVictory === "function") this.sound.playVictory();
+
+      let endpointRan = false;
+      this.startCutsceneScene("ch1_boss_victory", {
+        isReplay: false,
+        data: { score, grade },
+        onComplete: () => {
+          if (endpointRan) return;
+          endpointRan = true;
+          this.triggerBossFleeAndUnlockChapter2(score, grade);
+        }
+      });
+    };
+
+    // Story Journal Replay Panel (non-mutating)
+    proto.renderStoryJournal = function () {
+      const res = typeof origRenderStoryJournal === "function" ? origRenderStoryJournal.apply(this, arguments) : undefined;
+      if (typeof document === "undefined") return res;
+      const container = document.getElementById("story-journal-content");
+      if (!container || document.getElementById("sj-cutscene-replay-card")) return res;
+
+      const card = document.createElement("div");
+      card.id = "sj-cutscene-replay-card";
+      card.style.cssText = "background: rgba(16, 42, 34, 0.85); border: 1px solid #ffd166; border-radius: 10px; padding: 12px 16px;";
+      card.innerHTML =
+        `<div style="font-weight: 800; color: #ffd166; font-size: 14.5px; margin-bottom: 8px;">🎬 ชมฉากคัตซีนเนื้อเรื่องย้อนหลัง (Replay — ไม่เปลี่ยนความคืบหน้า)</div>` +
+        `<div style="display: flex; gap: 8px; flex-wrap: wrap;">` +
+        `  <button type="button" class="retro-btn-sm" data-replay-cs="ch1_intro" style="background: linear-gradient(180deg, #1b4d3e, #0f3026); border-color: #52b788; padding: 7px 12px;">🌱 1. เปิดฉากบทที่ 1</button>` +
+        `  <button type="button" class="retro-btn-sm" data-replay-cs="ch1_boss_intro" style="background: linear-gradient(180deg, #4c1d95, #2e1065); border-color: #c084fc; padding: 7px 12px;">👹 2. เปิดตัวปีศาจแห่งความไม่รู้</button>` +
+        `  <button type="button" class="retro-btn-sm" data-replay-cs="ch1_boss_victory" style="background: linear-gradient(180deg, #065f46, #064e3b); border-color: #34d399; padding: 7px 12px;">✨ 3. ชนะบอส & เปิดประตูบท 2</button>` +
+        `</div>`;
+      container.insertBefore(card, container.firstChild);
+
+      card.querySelectorAll("[data-replay-cs]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-replay-cs");
+          const modal = document.getElementById("modal-story-journal");
+          if (modal) modal.classList.add("hidden");
+          this.startCutsceneScene(id, { isReplay: true });
+        });
+      });
+      return res;
+    };
+
+    // Save Format Compatibility (preserves legacy saves cleanly)
+    proto.resetGameProgressState = function () {
+      const res = typeof origResetProgress === "function" ? origResetProgress.apply(this, arguments) : undefined;
+      this.cutscenesSeen = {};
+      return res;
+    };
+
+    proto.saveCurrentSlot = function () {
+      const res = typeof origSaveSlot === "function" ? origSaveSlot.apply(this, arguments) : undefined;
+      if (this.currentSaveSlot && typeof localStorage !== "undefined") {
+        try {
+          const key = this.getSaveSlotKey(this.currentSaveSlot);
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            parsed.cutscenesSeen = { ...(this.cutscenesSeen || {}) };
+            localStorage.setItem(key, JSON.stringify(parsed));
+          }
+        } catch (e) {}
+      }
+      return res;
+    };
+
+    proto.continueGameInSlot = function (slotId) {
+      const preData = typeof this.getSlotData === "function" ? this.getSlotData(slotId) : null;
+      const res = typeof origContinueSlot === "function" ? origContinueSlot.apply(this, arguments) : undefined;
+      if (preData && preData.cutscenesSeen && typeof preData.cutscenesSeen === "object") {
+        this.cutscenesSeen = { ...preData.cutscenesSeen };
+      } else if (!this.cutscenesSeen) {
+        this.cutscenesSeen = {};
+      }
+      return res;
+    };
+
+    proto.returnToMainMenu = function () {
+      this.cancelActiveCutscene();
+      return typeof origReturnToMenu === "function" ? origReturnToMenu.apply(this, arguments) : undefined;
+    };
+
+    proto.destroy = function () {
+      this.cancelActiveCutscene();
+      if (typeof origDestroy === "function") return origDestroy.apply(this, arguments);
+    };
+
+    if (global.gameEngine && global.gameEngine instanceof Engine) {
+      global.gameEngine._initCutsceneDirector();
+    }
+    global.__HF_CUTSCENE_ENGINE_APPLIED__ = true;
+  }
+
+  (function wait() {
+    if (global.TerraQuestSuperEngine && global.TerraQuestSuperEngine.prototype && global.__HF_CHAPTER2_APPLIED__) {
+      applyCutsceneEngine(global.TerraQuestSuperEngine);
+    } else if (typeof setTimeout === "function") {
+      setTimeout(wait, 20);
+    }
+  })();
+})(typeof window !== "undefined" ? window : globalThis);

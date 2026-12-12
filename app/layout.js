@@ -15,7 +15,7 @@ const outfit = Outfit({
 
 export const metadata = {
   title: "Harvest Frontier — เกมเรียนรู้เกษตรกรรมแห่งอนาคต",
-  description: "Harvest Frontier เกมผจญภัยเรียนรู้เกษตรกรรม สนุก ท้าทาย พร้อมบอสคำถาม 3 เกาะ เรียนรู้เรื่องพืช ฤดูกาล และศัตรูพืชอย่างสนุกสนาน",
+  description: "Harvest Frontier เกมผจญภัยเรียนรู้เกษตรกรรม สำรวจ 4 เกาะ เล่น 38 มินิเกม และท้าทายบอสด้วยความรู้เรื่องดิน พืช ฤดูกาล และศัตรูพืช",
 };
 
 export default function RootLayout({ children }) {
