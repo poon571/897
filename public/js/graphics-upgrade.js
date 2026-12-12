@@ -668,12 +668,46 @@
     }
   }
 
+  // Climbing replaces both swinging arms. Keep the grips at different heights
+  // even at mid-stride, when the hands used to land on the very same pixels.
+  function renderClimbingArm(ctx, custom, k, far) {
+    const phase = k.frameIdx * Math.PI / 4;
+    const lift = Math.round(3 * Math.sin(phase)) * (far ? 1 : -1);
+    // Leave clearance for wide hairstyles beside the upper hand.
+    const release = Math.max(0, Math.round(Math.cos(phase + Math.PI / 4) * (far ? 1 : -2)));
+    const shoulderX = far ? 7 : -5;
+    const shoulderY = -24 + k.bodyY;
+    const elbowX = far ? 13 : 5;
+    const elbowY = (far ? -25 : -19) + k.bodyY - Math.round(lift / 2);
+    const handX = 16 - release;
+    const handY = (far ? -36 : -24) - lift;
+    const skin = custom.skinColor || "#ffeaa7";
+    const cloth = custom.shirt === "labcoat" ? "#f8fafc" : custom.shirtColor || "#2a5298";
+    const sleeve = custom.shirt === "vest" ? skin : cloth;
+
+    // Trace both bones before filling so the elbow has one continuous outline.
+    function segment(x, y, endX, endY, pad, color) {
+      const steps = Math.max(Math.abs(endX - x), Math.abs(endY - y), 1);
+      for (let i = 0; i <= steps; i++) {
+        pxRect(ctx, x + (endX - x) * i / steps - 2 - pad,
+          y + (endY - y) * i / steps - 2 - pad, 4 + 2 * pad, 4 + 2 * pad, color);
+      }
+    }
+    for (const pad of [1, 0]) {
+      const color = pad ? "#14111d" : far ? shadeColor(sleeve, -32) : sleeve;
+      segment(shoulderX, shoulderY, elbowX, elbowY, pad, color);
+      segment(elbowX, elbowY, handX, handY + 2, pad, color);
+    }
+    drawOutlinedRect(ctx, handX, handY, 4, 4, far ? shadeColor(skin, -20) : skin);
+  }
+
   function renderAnimePixelCharacter(ctx, ox, oy, gender, pose, frameIdx, isHero, custom) {
     ctx.save();
     ctx.translate(ox, oy); // Foot-ground origin (0, 0), facing RIGHT (+X)
 
     const isF = Boolean(gender && typeof gender === "string" && gender.includes("f"));
-    const k = getCharacterPose(pose, frameIdx);
+    const climbing = pose === "climb";
+    const k = getCharacterPose(climbing ? "walk" : pose, frameIdx);
     k.frameIdx = frameIdx || 0;
     const follow = Math.sin((frameIdx || 0) * Math.PI / 4 - 0.9);
     k.hairLag += follow * (pose === "run" || pose === "fall" ? 1.5 : 0.5);
@@ -687,6 +721,10 @@
     // 1. PRESERVED + REWORKED FULL-BODY COSTUMES (WITH 8-FRAME POSE ARTICULATION)
     if (custom.costume && custom.costume !== "none") {
       renderCostumePixelArt(ctx, custom.costume, k, isHero, frameIdx);
+      if (climbing) {
+        renderClimbingArm(ctx, custom, k, true);
+        renderClimbingArm(ctx, custom, k, false);
+      }
       ctx.restore();
       return;
     }
@@ -705,6 +743,7 @@
     const outline = "#14111d";
 
     const drawArm = (shoulderX, armA, armB, isBack) => {
+      if (climbing) return renderClimbingArm(ctx, custom, k, isBack);
       const sx = Math.round(shoulderX + lean);
       const sy = Math.round(-25 + bodyY);
       const shirt = custom.shirt || "overalls";
@@ -1470,6 +1509,52 @@
     pxRect(ctx, -6 + lean, -39 + by, 14, 5, "#06b6d4");
     pxRect(ctx, -4 + lean, -38 + by, 10, 1, "#ffffff");
   }
+
+  // The leaderboard shares the dressing-room renderer, without creating an
+  // engine, binding game inputs or polling for main.js outside the game.
+  const portraitFrames = new Map();
+  global.HFCharacterFrame = function (appearance, action = "idle", frame = 0) {
+    const custom = appearance.custom;
+    const key = JSON.stringify([appearance, action, frame]);
+    if (portraitFrames.has(key)) return portraitFrames.get(key);
+    const buf = createOffscreenBuffer(64, 80, true);
+    if (!buf) return null;
+    const ctx = buf.ctx;
+    const sit = action === "sit", climb = action === "climb";
+    const pose = sit ? "idle" : action;
+    const dress = climb || sit ? { ...custom, tool: "none" } : custom;
+    renderAnimePixelCharacter(ctx, 32, sit ? 80 : 72, appearance.gender, pose, frame, true, dress);
+    const pants = custom.pantsColor || "#1a252c";
+    if (sit) {
+      const sleeve = custom.shirtColor || "#2a5298";
+      const skin = custom.skinColor || "#ffeaa7";
+      // Hips down, knees out and boot soles resting on the ground.
+      ctx.clearRect(0, 69, 64, 11);
+      drawOutlinedRect(ctx, 25, 66, 15, 5, shadeColor(pants, 20));
+      drawOutlinedRect(ctx, 36, 63, 7, 8, pants);
+      drawOutlinedRect(ctx, 41, 66, 6, 5, "#975b30");
+      pxRect(ctx, 45, 67, 2, 4, "#422719");
+      drawOutlinedRect(ctx, 26, 61, 5, 6, sleeve);
+      pxRect(ctx, 29, 65, 5, 3, skin);
+    }
+    if (climb) {
+      // Alternating grips and knees, following the same 8-step contact cycle.
+      const reach = Math.round(5 * Math.sin(frame * Math.PI / 4));
+      ctx.clearRect(0, 62, 64, 18);
+      for (const side of [-1, 1]) {
+        const rise = side * reach;
+        const x = side === 1 ? 29 : 35;
+        const color = side === 1 ? pants : shadeColor(pants, 23);
+        drawOutlinedRect(ctx, x, 59, 10, 5, color);
+        drawOutlinedRect(ctx, x + 6, 61, 5, 6 + rise, color);
+        drawOutlinedRect(ctx, x + 6, 66 + rise, 8, 4, "#90502d");
+      }
+    }
+    global.HFquantizeAndOutlineBuffer(buf);
+    setBoundedCache(portraitFrames, key, buf.canvas, 180);
+    return buf.canvas;
+  };
+  if (typeof document !== "undefined" && document.currentScript?.hasAttribute("data-hf-portraits")) return;
 
   /* ===== PROTOTYPE UPGRADES ON TerraQuestSuperEngine ===== */
   function applyGraphicsUpgrade(Engine) {

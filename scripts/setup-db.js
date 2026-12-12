@@ -26,6 +26,7 @@ async function init() {
         time_spent_seconds INTEGER DEFAULT 0,
         island_completed VARCHAR(255),
         trophy VARCHAR(255) NOT NULL,
+        appearance JSONB,
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
     `);

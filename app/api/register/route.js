@@ -41,7 +41,16 @@ export async function POST(req) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Register Error:", error);
+    if (error.code === "DB_UNAVAILABLE") {
+      return NextResponse.json(
+        { error: "ติดต่อฐานข้อมูลไม่ได้ชั่วคราว กรุณาลองสมัครอีกครั้งในอีกสักครู่" },
+        { status: 503 }
+      );
+    }
+    if (error.code === "23505") {
+      return NextResponse.json({ error: "ชื่อผู้ใช้หรืออีเมลนี้ถูกใช้งานแล้ว" }, { status: 409 });
+    }
+    console.error("Registration failed", error.code || error.name);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์" },
       { status: 500 }

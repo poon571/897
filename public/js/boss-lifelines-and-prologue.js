@@ -937,6 +937,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           player_name: engine.player?.name || "ผู้กล้าแห่งพืชพันธุ์",
+          appearance: { gender: engine.player?.gender, custom: engine.player?.custom },
           score: engine.totalScore || score * 100,
           trophy,
           island_completed: island,

@@ -39,20 +39,20 @@ export async function POST(req) {
     }
 
     // Create session
-    await setSession({
-      id: user.id,
-      username: user.username,
-      display_name: user.display_name,
-      email: user.email,
-      role: user.role || 'user',
-    });
+    await setSession(user.id, user.password_hash);
 
     return NextResponse.json(
       { message: "เข้าสู่ระบบสำเร็จ", user: { id: user.id, username: user.username, display_name: user.display_name, role: user.role || 'user' } },
       { status: 200 }
     );
   } catch (error) {
-    console.error("Login Error:", error);
+    if (error.code === "DB_UNAVAILABLE") {
+      return NextResponse.json(
+        { error: "ติดต่อฐานข้อมูลไม่ได้ชั่วคราว กรุณาลองเข้าสู่ระบบอีกครั้งในอีกสักครู่" },
+        { status: 503 }
+      );
+    }
+    console.error("Login failed", error.code || error.name);
     return NextResponse.json(
       { error: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์" },
       { status: 500 }

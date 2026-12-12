@@ -1,9 +1,23 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import styles from "../../../styles/auth.module.css";
 import BackHomeButton from "../../../components/ui/BackHomeButton";
+
+const googleErrors = new Map([
+  ["google_cancelled", "ยกเลิกการเข้าสู่ระบบแล้ว กดปุ่ม Google เพื่อเริ่มใหม่ได้เลย"],
+  ["google_unavailable", "ติดต่อ Google ไม่ได้ชั่วคราว กรุณาลองอีกครั้งในอีกสักครู่"],
+  ["google_auth_failed", "Google ยืนยันการเข้าสู่ระบบไม่สำเร็จ กรุณากดปุ่ม Google เพื่อเริ่มใหม่"],
+  ["google_profile_failed", "อ่านอีเมลที่ยืนยันแล้วจาก Google ไม่ได้ กรุณาลองเลือกบัญชีอีกครั้ง"],
+  ["database_unavailable", "ติดต่อฐานข้อมูลไม่ได้ชั่วคราว กรุณาลองเข้าสู่ระบบอีกครั้งในอีกสักครู่"],
+  ["server_error", "เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองอีกครั้ง"],
+]);
+
+function GoogleNotice() {
+  const message = googleErrors.get(useSearchParams().get("error"));
+  return message ? <div role="alert" className={`${styles.alert} ${styles.error}`}>{message}</div> : null;
+}
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({ username_email: "", password: "" });
@@ -52,7 +66,11 @@ export default function LoginPage() {
           <p className={styles.authSubtitle}>ยินดีต้อนรับกลับสู่โลกแห่งการเกษตร</p>
         </div>
 
-        {error && <div className={`${styles.alert} ${styles.error}`}>⚠️ {error}</div>}
+        {error ? (
+          <div role="alert" className={`${styles.alert} ${styles.error}`}>⚠️ {error}</div>
+        ) : !loading && (
+          <Suspense fallback={null}><GoogleNotice /></Suspense>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>

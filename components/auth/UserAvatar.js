@@ -102,6 +102,12 @@ export default function UserAvatar() {
             🎮 เล่นเกม
           </Link>
 
+          {isAdmin && (
+            <Link href="/admin" className={styles.dropdownItem} onClick={() => setOpen(false)}>
+              🛡️ จัดการผู้ใช้
+            </Link>
+          )}
+
           <Link href="/profile" className={styles.dropdownItem} onClick={() => setOpen(false)}>
             ⚙️ ตั้งค่าบัญชี
           </Link>

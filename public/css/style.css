@@ -1037,6 +1037,59 @@ button {
   box-shadow: 0 4px 0 #000, 0 0 20px rgba(231, 29, 54, 0.15);
 }
 
+.menu-leaderboard {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  z-index: 11;
+  padding: 6px 13px;
+  color: #ffe49a;
+  background: #101a2deb;
+  border: 1px solid #a48344;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.menu-leaderboard:is(:hover, :focus-visible) { background: #48381c; outline: 2px solid #ffe49a; }
+
+@container game-viewport (max-width: 930px) {
+  #main-menu-overlay .menu-title-area { top: 6%; }
+  #main-menu-overlay .menu-game-title { font-size: 4cqw; }
+  #main-menu-overlay .menu-game-subtitle { margin-top: 8px; }
+  #main-menu-overlay .menu-buttons-area { gap: 8px; bottom: 11%; }
+  #main-menu-overlay .menu-btn { padding: 8px; font-size: 15px; }
+  #main-menu-overlay .menu-controls-hint { display: none; }
+}
+
+@container game-viewport (max-width: 660px) {
+  #main-menu-overlay .menu-title-area { top: 8%; }
+  #main-menu-overlay .menu-game-title { font-size: 4.3cqw; letter-spacing: 1px; }
+  #main-menu-overlay :is(.menu-game-subtitle, .menu-version-tag) { display: none; }
+  #main-menu-overlay .menu-buttons-area {
+    width: 91%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2cqw;
+    bottom: 24%;
+  }
+  #main-menu-overlay .menu-btn {
+    height: 11.5cqw;
+    width: 100%;
+    padding: 0 2px;
+    font-size: clamp(12px, 3.35cqw, 16px);
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  #btn-menu-admin-test span { display: block; font-size: clamp(9px, 2.5cqw, 12px); }
+  #main-menu-overlay .menu-leaderboard {
+    right: auto;
+    bottom: 3%;
+    font-size: clamp(12px, 3.2cqw, 15px);
+    padding: 4px 16px;
+  }
+}
+
 .menu-controls-hint {
   position: absolute;
   bottom: 3%;

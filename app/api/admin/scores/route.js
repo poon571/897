@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '../../../../lib/db';
 import { getSession } from '../../../../lib/auth';
+import { getLeaderboard } from '../../../../lib/leaderboard';
 
 async function checkAdmin() {
   const session = await getSession();
@@ -52,15 +53,9 @@ export async function GET(req) {
       }, { status: 200 });
     }
 
-    // Default: return all scores
-    const result = await query(
-      `SELECT ps.*, u.username 
-       FROM player_scores ps 
-       LEFT JOIN users u ON ps.user_id = u.id 
-       ORDER BY ps.score DESC, ps.created_at DESC 
-       LIMIT 200`
-    );
-    return NextResponse.json({ scores: result.rows }, { status: 200 });
+    return NextResponse.json({ scores: await getLeaderboard({ admin: true }) }, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (error) {
     console.error('Error fetching scores:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

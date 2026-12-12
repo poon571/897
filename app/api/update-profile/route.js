@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { query } from "../../../lib/db";
-import { getSession, setSession } from "../../../lib/auth";
+import { getSession } from "../../../lib/auth";
 
 export async function POST(req) {
   try {
@@ -37,14 +37,13 @@ export async function POST(req) {
       [username, email, display_name, session.user.id]
     );
 
-    // Update session object
+    // getSession reads these fields from the database on the next request.
     const updatedUser = {
       ...session.user,
       username,
       email,
       display_name,
     };
-    await setSession(updatedUser);
 
     return NextResponse.json(
       { message: "อัปเดตข้อมูลสำเร็จ! 🎉", user: updatedUser },

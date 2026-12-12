@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '../../../lib/db';
 import { getSession } from '../../../lib/auth';
+import { ensureAppearanceColumn, normalizeAppearance } from '../../../lib/leaderboard';
 
 export async function POST(req) {
   try {
@@ -11,29 +12,18 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Get user_id from session if logged in
-    let userId = null;
-    try {
-      const session = await getSession();
-      if (session && session.user) {
-        userId = session.user.id;
-      }
-    } catch (e) {
-      // Not logged in, save without user_id
+    const session = await getSession();
+    const appearance = normalizeAppearance(body.appearance);
+    const values = [player_name, score, trophy || 'Novice', session?.user?.id || null,
+      island_completed || 'island_1', total_questions || 10, time_spent_seconds || 0];
+    if (appearance) {
+      await ensureAppearanceColumn();
+      values.push(JSON.stringify(appearance));
     }
-
     await query(
-      `INSERT INTO player_scores (player_name, score, trophy, user_id, island_completed, total_questions, time_spent_seconds) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        player_name, 
-        score, 
-        trophy || 'Novice', 
-        userId, 
-        island_completed || 'island_1', 
-        total_questions || 10,
-        time_spent_seconds || 0
-      ]
+      `INSERT INTO player_scores (player_name, score, trophy, user_id, island_completed, total_questions, time_spent_seconds${appearance ? ', appearance' : ''})
+       VALUES (?, ?, ?, ?, ?, ?, ?${appearance ? ', ?' : ''})`,
+      values
     );
 
     return NextResponse.json({ success: true, message: 'Score saved successfully' }, { status: 201 });

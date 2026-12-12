@@ -2343,6 +2343,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             player_name: finalPlayerName,
+            appearance: { gender: this.player?.gender, custom: this.player?.custom },
             score: this.totalScore || score * 100,
             trophy: `พิชิตบทที่ 2 (${score}/10 - เกรด ${grade})`,
             island_completed: "island_2",

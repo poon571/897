@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, setSession } from "../../../lib/auth";
+import { getSession } from "../../../lib/auth";
 import { query } from "../../../lib/db";
 
 function resolveIslandNumber(row) {
@@ -19,25 +19,6 @@ export async function GET() {
     const session = await getSession();
     if (!session || !session.user) {
       return NextResponse.json({ user: null }, { status: 200 });
-    }
-
-    let currentRole = "user";
-    try {
-      const userRes = await query(
-        "SELECT role, display_name, username FROM users WHERE id = ? LIMIT 1",
-        [session.user.id]
-      );
-      if (userRes?.rows?.length > 0) {
-        currentRole = userRes.rows[0].role || "user";
-        if (session.user.role !== currentRole) {
-          await setSession({
-            ...session.user,
-            role: currentRole,
-          });
-        }
-      }
-    } catch (e) {
-      // Only a verified database role can enable the admin UI.
     }
 
     const islands = {
@@ -98,7 +79,6 @@ export async function GET() {
       {
         user: {
           ...session.user,
-          role: currentRole,
           stats
         }
       },

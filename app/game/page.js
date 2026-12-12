@@ -126,10 +126,10 @@ export default function GamePage() {
         href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Kanit:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap"
         rel="stylesheet"
       />
-      <link rel="stylesheet" href="/css/style.css?v=0.99.11-beta" />
+      <link rel="stylesheet" href="/css/style.css?v=0.99.15-beta" />
       <link rel="stylesheet" href="/css/undertale.css" />
-      <link rel="stylesheet" href="/css/learning-guide.css?v=0.99.11-beta" />
-      <link rel="stylesheet" href="/css/field-workshop.css?v=0.99.11-beta" />
+      <link rel="stylesheet" href="/css/learning-guide.css?v=0.99.15-beta" />
+      <link rel="stylesheet" href="/css/field-workshop.css?v=0.99.15-beta" />
 
       <style>{`
         #ui-layer:not([data-practice]) :is(#admin-quick-bar, #modal-boss-test, #btn-open-boss-test, #btn-admin-reset-modal, #sj-quick-boss-test-card),
@@ -166,10 +166,11 @@ export default function GamePage() {
 
           {/* MAIN MENU OVERLAY */}
           <div id="main-menu-overlay">
+            <a href="/leaderboard" className="menu-leaderboard">🏆 ตารางคะแนน</a>
             <div className="menu-title-area">
               <h1 className="menu-game-title">HARVEST FRONTIER</h1>
               <p className="menu-game-subtitle">ผจญภัยสู่โลกเกษตรกรรมแห่งอนาคต</p>
-              <p className="menu-version-tag">BETA v0.99.11 — BY KORON</p>
+              <p className="menu-version-tag">BETA v0.99.15 — BY KORON</p>
             </div>
             <div className="menu-buttons-area">
               <button id="btn-menu-start" className="menu-btn menu-btn-primary"
@@ -184,7 +185,7 @@ export default function GamePage() {
                 engine.currentRoomId = "holy_chapel";
                 document.getElementById("ui-layer").setAttribute("data-practice", "");
               }} style={{ background: "linear-gradient(180deg, #4c1d95, #2e1065)", borderColor: "#a855f7", color: "#f3e8ff" }}>
-                🛠️ โหมดทดสอบ (บอสไม่จับเวลา • ไม่บันทึก)
+                🛠️ โหมดทดสอบ <span>(บอสไม่จับเวลา • ไม่บันทึก)</span>
               </button>
               <button id="btn-menu-settings" className="menu-btn">
                  ตั้งค่า
@@ -1480,19 +1481,19 @@ export default function GamePage() {
         </div>
       </div>
 
-      <Script src="/js/main.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/graphics-upgrade.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/chapter2-expansion.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/art-backgrounds-upgrade.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/boss-art-upgrade.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/cutscene-engine.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/reliability-upgrade.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/boss-lifelines-and-prologue.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/field-labs.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/chapter3-4-expansion.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/presentation-upgrade.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/learning-guide.js?v=0.99.11-beta" strategy="afterInteractive" />
-      <Script src="/js/field-workshop.js?v=0.99.11-beta" strategy="afterInteractive" />
+      <Script src="/js/main.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/graphics-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/chapter2-expansion.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/art-backgrounds-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/boss-art-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/cutscene-engine.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/reliability-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/boss-lifelines-and-prologue.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/field-labs.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/chapter3-4-expansion.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/presentation-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/learning-guide.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/field-workshop.js?v=0.99.15-beta" strategy="afterInteractive" />
     </>
   );
 }

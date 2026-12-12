@@ -401,6 +401,14 @@ export default function ProfilePage() {
             >
               <span>🔒</span> เปลี่ยนรหัสผ่าน
             </button>
+            {isAdmin && (
+              <Link href="/admin" className={styles.navItem}>
+                <span>🛡️</span> จัดการผู้ใช้
+              </Link>
+            )}
+            <Link href="/leaderboard" className={styles.navItem}>
+              <span>🏆</span> ตารางคะแนน
+            </Link>
             <Link href="/game" className={styles.navItem}>
               <span>🎮</span> เล่นเกม
             </Link>

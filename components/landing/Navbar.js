@@ -28,6 +28,7 @@ export default function Navbar() {
       <ul className={`${styles.navLinks} ${menuOpen ? styles.open : ""}`}>
         <li><a href="#about" onClick={() => setMenuOpen(false)}>เกี่ยวกับ</a></li>
         <li><a href="#features" onClick={() => setMenuOpen(false)}>จุดเด่น</a></li>
+        <li><Link href="/leaderboard" onClick={() => setMenuOpen(false)}>ตารางคะแนน</Link></li>
         <li><a href="#cta" onClick={() => setMenuOpen(false)}>เริ่มเลย</a></li>
       </ul>
 

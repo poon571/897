@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 function mockContext() {
   const calls = [];
   return new Proxy({ calls, measureText: text => ({ width: String(text).length * 8 }),
+    fillRect(...args) { calls.push(['fillRect', ...args, this.fillStyle]); },
     createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }),
     getImageData: (_, __, width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }) }, {
     get(target, key) { if (key in target) return target[key]; return (...args) => { calls.push([key, ...args]); }; }
@@ -1001,4 +1002,69 @@ test('workshop canvas taps map to the same chapter 2 cell at different viewport 
     e.handleCh2CanvasClick({clientX:42 + (201 + 84*3)*scale,clientY:20 + (49 + 79*2)*scale});
   }
   assert.deepEqual(picked,[[2,3],[2,3],[2,3]]);
+});
+
+test('all four victories attach the active character to the score without serializing the rest of the player', async () => {
+  const victories = ['triggerBossFleeAndUnlockChapter2', 'triggerCh2BossFleeAndUnlockChapter3',
+    'triggerCh3BossVictory', 'triggerCh4BossVictory'];
+  for (const [i, victory] of victories.entries()) {
+    const { c, engine: e, elements } = campaign(i + 1);
+    for (const id of ['credits-quiz-score', 'credits-saving-text', 'btn-return-home']) {
+      elements.set(id, c.document.createElement('div'));
+    }
+    const look = { gender: 'farmer_f', custom: { hat: 'sprout', shirt: 'poncho', hairColor: '#1155dd' } };
+    Object.assign(e.player, look, { name: 'ต้นกล้า', unrelated: 'private' });
+    e.sound = { playShoot() {}, playVictory() {} };
+    e.updateCh2HudQuest = () => {};
+    const writes = [];
+    c.fetch = async (url, options) => {
+      if (url === '/api/scores') writes.push(JSON.parse(options.body));
+      return { ok: true };
+    };
+    e[victory](9, 'A');
+    e._finishIslandRestoration();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(writes.length, 1);
+    assert.deepEqual(writes[0].appearance, look);
+    assert.equal(writes[0].player_name, 'ต้นกล้า');
+    assert.equal(writes[0].island_completed, 'island_' + (i + 1));
+    assert.doesNotMatch(JSON.stringify(writes), /private/);
+  }
+});
+
+test('portrait renderer shares cached pixel frames for identical looks and separates poses and costumes', () => {
+  const { c } = harness(false, true);
+  const look = { gender: 'farmer_m', custom: { hat: 'straw', tool: 'watering_can' } };
+  const original = JSON.stringify(look);
+  const frames = ['idle', 'walk', 'sit', 'climb'].map(pose => c.HFCharacterFrame(look, pose, 1));
+  assert.equal(new Set(frames).size, 4);
+  assert.ok(frames.every(f => f.width === 64 && f.height === 80));
+  assert.equal(c.HFCharacterFrame(look, 'sit', 1), frames[2]);
+  assert.notEqual(c.HFCharacterFrame(look, 'climb', 2), frames[3]);
+  assert.notEqual(c.HFCharacterFrame({ ...look, custom: { costume: 'dino' } }, 'walk', 1), frames[1]);
+  assert.equal(JSON.stringify(look), original);
+});
+
+test('climbing replaces swinging arms with two separate grips in every frame', () => {
+  const { c } = harness(false, true);
+  // Identify hand-sized fills in the skin palette, including the walking hand shadow.
+  const skinColor = '#d4a070';
+  const skin = new Set([skinColor, 'rgb(192,140,92)', 'rgb(184,132,84)']);
+  for (const outfit of [{ hat: 'beret', shirtColor: '#684c96' }, { costume: 'dino' }]) {
+    const look = { gender: 'farmer_m', custom: { ...outfit, skinColor, tool: 'watering_can' } };
+    const positions = new Set();
+    for (let frame = 0; frame < 8; frame++) {
+      const ctx = c.HFCharacterFrame(look, 'climb', frame).getContext('2d');
+      const hands = ctx.calls.filter(([op, , , w, h, fill]) =>
+        op === 'fillRect' && skin.has(fill) && w >= 4 && w <= 5 && h >= 3);
+      assert.equal(hands.length, 2, 'extra or missing hand at frame ' + frame);
+      const [high, low] = hands.sort((a, b) => a[2] - b[2]);
+      assert.ok(high[2] + high[4] < low[2], 'grips must not overlap');
+      // Canvas center is 20 logical pixels from the wall, mirrored for the left edge.
+      assert.ok(hands.every(([, x, , w]) => x > 10 && x + w <= 20));
+      assert.ok(hands.some(([, x, , w]) => x + w === 20), 'one hand stays on the wall');
+      positions.add([high[1], high[2], low[1], low[2]].join());
+    }
+    assert.ok(positions.size >= 4, 'grips must move with the climb');
+  }
 });

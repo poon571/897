@@ -1,5 +1,6 @@
 import { Noto_Sans_Thai, Outfit } from "next/font/google";
 import "./globals.css";
+import { CompanionProvider } from "../components/leaderboard/Companions";
 
 const notoSansThai = Noto_Sans_Thai({
   subsets: ["thai", "latin"],
@@ -22,7 +23,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="th">
       <body className={`${notoSansThai.variable} ${outfit.variable}`}>
-        {children}
+        <CompanionProvider>{children}</CompanionProvider>
       </body>
     </html>
   );
