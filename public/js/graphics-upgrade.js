@@ -275,397 +275,390 @@
     pxRect(ctx, x, y, w, h, fill);
   }
 
-  function renderBackItemPixelArt(ctx, backItem, isF, lean, bodyY, k) {
-    if (!backItem || backItem === "none") return;
-    const flap = Math.sin(((k.frameIdx || 0) / 6) * Math.PI * 2) * 2.2;
-    const lag = k.hairLag || 0;
-    const outline = "#14111d";
-
-    if (backItem === "hero_cape") {
-      const capeMain = isF ? "#7c3aed" : "#2563eb";
-      const capeDark = isF ? "#4c1d95" : "#1e3a8a";
-      const capeHi = isF ? "#a78bfa" : "#60a5fa";
-      const capeTrim = "#ffd166";
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(-7 + lean, -26 + bodyY);
-      ctx.lineTo(-21 + lean + lag, -8 + bodyY + k.capeLift * 0.45);
-      ctx.lineTo(-17 + lean, -3 + bodyY + k.capeLift * 0.25);
-      ctx.lineTo(-3 + lean, -6 + bodyY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = capeDark;
-      ctx.beginPath();
-      ctx.moveTo(-7 + lean, -25 + bodyY);
-      ctx.lineTo(-19 + lean + lag, -8 + bodyY + k.capeLift * 0.4);
-      ctx.lineTo(-16 + lean, -4 + bodyY + k.capeLift * 0.2);
-      ctx.lineTo(-4 + lean, -7 + bodyY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = capeMain;
-      ctx.beginPath();
-      ctx.moveTo(-7 + lean, -25 + bodyY);
-      ctx.lineTo(-16 + lean + lag * 0.8, -9 + bodyY + k.capeLift * 0.3);
-      ctx.lineTo(-5 + lean, -8 + bodyY);
-      ctx.closePath();
-      ctx.fill();
-      pxRect(ctx, -12 + lean + lag * 0.4, -22 + bodyY, 4, 8, capeHi);
-      pxRect(ctx, -18 + lean + lag * 0.6, -8 + bodyY + k.capeLift * 0.22, 8, 2, capeTrim);
-      pxRect(ctx, -8 + lean, -25 + bodyY, 3, 3, capeTrim);
-      return;
-    }
-
-    if (backItem === "wings_angel") {
-      const bx = -7 + lean;
-      const by = -23 + bodyY - flap * 0.6;
-      const wingLight = "#f8fafc";
-      const wingMid = "#cbd5e1";
-      const wingGold = "#fde047";
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx - 18, by - 14 - flap);
-      ctx.lineTo(bx - 21, by - 5 - flap * 0.5);
-      ctx.lineTo(bx - 16, by + 6);
-      ctx.lineTo(bx - 6, by + 9);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = wingMid;
-      ctx.beginPath();
-      ctx.moveTo(bx - 1, by);
-      ctx.lineTo(bx - 16, by - 12 - flap);
-      ctx.lineTo(bx - 19, by - 4 - flap * 0.5);
-      ctx.lineTo(bx - 14, by + 5);
-      ctx.lineTo(bx - 5, by + 7);
-      ctx.closePath();
-      ctx.fill();
-      pxRect(ctx, bx - 14, by - 9 - flap * 0.7, 11, 3, wingLight);
-      pxRect(ctx, bx - 12, by - 4 - flap * 0.4, 9, 3, wingLight);
-      pxRect(ctx, bx - 9, by + 1, 7, 3, wingLight);
-      pxRect(ctx, bx - 4, by - 2, 3, 4, wingGold);
-      return;
-    }
-
-    if (backItem === "wings_fairy") {
-      const bx = -7 + lean;
-      const by = -22 + bodyY;
-      ctx.save();
-      ctx.fillStyle = "rgba(45, 212, 191, 0.78)";
-      ctx.strokeStyle = "#a7f3d0";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(bx - 10, by - 8 - flap * 0.6, 10, 6, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "rgba(167, 139, 250, 0.75)";
-      ctx.beginPath();
-      ctx.ellipse(bx - 8, by + 2 + flap * 0.4, 8, 4.5, 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      pxRect(ctx, bx - 12, by - 9 - flap * 0.5, 2, 2, "#fef08a");
-      pxRect(ctx, bx - 16, by - 6 - flap * 0.5, 2, 2, "#ffffff");
-      ctx.restore();
-      return;
-    }
-
-    if (backItem === "wings_demon") {
-      const bx = -7 + lean;
-      const by = -23 + bodyY - flap * 0.4;
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx - 16, by - 14 - flap);
-      ctx.lineTo(bx - 21, by - 3 - flap * 0.4);
-      ctx.lineTo(bx - 15, by + 2);
-      ctx.lineTo(bx - 12, by + 8);
-      ctx.lineTo(bx - 6, by + 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#7f1d1d";
-      ctx.beginPath();
-      ctx.moveTo(bx - 1, by + 1);
-      ctx.lineTo(bx - 14, by - 11 - flap);
-      ctx.lineTo(bx - 18, by - 3 - flap * 0.4);
-      ctx.lineTo(bx - 12, by + 5);
-      ctx.lineTo(bx - 5, by + 3);
-      ctx.closePath();
-      ctx.fill();
-      pxRect(ctx, bx - 16, by - 14 - flap, 2, 3, "#dc2626");
-      pxRect(ctx, bx - 10, by - 6 - flap * 0.4, 7, 2, "#3f0d12");
-      return;
-    }
-
-    if (backItem === "backpack") {
-      const bx = -16 + lean;
-      const by = -27 + bodyY;
-      drawOutlinedRect(ctx, bx, by, 8, 13, "#7c4a24", outline);
-      pxRect(ctx, bx + 1, by + 1, 6, 4, "#9c6032");
-      pxRect(ctx, bx + 1, by + 7, 5, 4, "#5c3416");
-      pxRect(ctx, bx + 3, by + 4, 2, 2, "#ffd166"); // brass clasp
-      drawOutlinedRect(ctx, bx, by - 4, 8, 4, "#2d6a4f", outline); // bedroll
-      pxRect(ctx, bx + 2, by - 3, 2, 2, "#52b788");
-      return;
-    }
-
-    if (backItem === "seed_basket") {
-      const bx = -16 + lean;
-      const by = -24 + bodyY;
-      drawOutlinedRect(ctx, bx, by, 9, 10, "#b47b38", outline);
-      pxRect(ctx, bx + 1, by + 2, 7, 2, "#8f5d24");
-      pxRect(ctx, bx + 1, by + 6, 7, 2, "#8f5d24");
-      // Wheat & sprouts peeking out of basket
-      pxRect(ctx, bx + 1, by - 6, 2, 6, "#facc15");
-      pxRect(ctx, bx + 4, by - 8, 2, 8, "#fde047");
-      pxRect(ctx, bx + 6, by - 5, 2, 5, "#4ade80");
-      pxRect(ctx, bx + 6, by - 7, 3, 2, "#22c55e");
-      return;
-    }
-
-    if (backItem === "katana_back") {
-      const bx = -8 + lean;
-      const by = -26 + bodyY;
-      // Two crossed katanas behind shoulders
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.rotate(-0.48);
-      pxRect(ctx, -1, -18, 3, 28, outline);
-      pxRect(ctx, 0, -17, 1, 26, "#334155");
-      pxRect(ctx, 0, -17, 1, 6, "#dc2626");
-      pxRect(ctx, -2, -11, 5, 2, "#ffd166");
-      ctx.restore();
-      ctx.save();
-      ctx.translate(bx + 6, by + 1);
-      ctx.rotate(0.45);
-      pxRect(ctx, -1, -17, 3, 26, outline);
-      pxRect(ctx, 0, -16, 1, 24, "#1e293b");
-      pxRect(ctx, 0, -16, 1, 5, "#38bdf8");
-      pxRect(ctx, -2, -10, 5, 2, "#e2e8f0");
-      ctx.restore();
-    }
+  // Each garment uses the same five-value ramp, from ink to sunlit edge.
+  // The ramps are generated only when a frame misses the sprite cache.
+  const ink = "#19172d", gold = "#ffc754", cream = "#fff1bc", leaf = "#56d189";
+  function dye(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const mix = (R, G, B, a) => "rgb(" + [r + (R-r)*a, g + (G-g)*a, b + (B-b)*a].map(Math.round).join(",") + ")";
+    return [mix(28, 15, 55, .63), mix(51, 23, 67, .36), hex, mix(255, 225, 163, .43), mix(255, 250, 216, .71)];
   }
 
-  function renderToolPixelArt(ctx, tool, lean, bodyY, k) {
-    if (!tool || tool === "none") return;
-    const handX = Math.round(-7 + lean + k.fArmA * 0.95) + 2;
-    const handY = Math.round(-25 + bodyY + 11 + k.fArmB);
-    const outline = "#14111d";
-    const sway = k.fArmB * 0.06;
-
-    ctx.save();
-    ctx.translate(handX, handY);
-    ctx.rotate(sway);
-
-    if (tool === "watering_can") {
-      pxRect(ctx, -2, -5, 4, 2, "#ffd166"); // arch handle
-      drawOutlinedRect(ctx, -2, -3, 8, 7, "#0d9488", outline);
-      pxRect(ctx, -1, -2, 6, 2, "#2dd4bf");
-      pxRect(ctx, 6, -3, 5, 2, "#0f766e"); // spout
-      pxRect(ctx, 10, -5, 2, 3, "#ffd166"); // sprinkler rose
-    } else if (tool === "golden_hoe") {
-      pxRect(ctx, -1, -14, 3, 22, outline);
-      pxRect(ctx, 0, -13, 1, 20, "#92400e");
-      drawOutlinedRect(ctx, -1, -15, 9, 4, "#f59e0b", outline);
-      pxRect(ctx, 4, -14, 4, 5, "#fde047");
-    } else if (tool === "magic_staff") {
-      pxRect(ctx, -1, -18, 3, 28, outline);
-      pxRect(ctx, 0, -17, 1, 26, "#78350f");
-      drawOutlinedRect(ctx, -2, -23, 5, 5, "#10b981", outline);
-      pxRect(ctx, -1, -22, 2, 2, "#a7f3d0");
-      pxRect(ctx, 3, -24, 3, 2, "#4ade80"); // leaf motif
-    } else if (tool === "harvest_scythe") {
-      pxRect(ctx, -1, -18, 3, 29, outline);
-      pxRect(ctx, 0, -17, 1, 27, "#451a03");
-      pxRect(ctx, 0, -13, 2, 4, "#dc2626");
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(0, -19);
-      ctx.lineTo(13, -15);
-      ctx.lineTo(11, -7);
-      ctx.lineTo(5, -13);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.moveTo(1, -18);
-      ctx.lineTo(11, -15);
-      ctx.lineTo(10, -9);
-      ctx.lineTo(4, -14);
-      ctx.closePath();
-      ctx.fill();
-    } else if (tool === "magnifying") {
-      pxRect(ctx, -1, -6, 3, 9, "#78350f");
-      ctx.fillStyle = "#d97706";
-      ctx.strokeStyle = outline;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(3, -10, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#bae6fd";
-      ctx.beginPath();
-      ctx.arc(3, -10, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      pxRect(ctx, 1, -12, 2, 1, "#ffffff");
-    } else if (tool === "sunflower_wand") {
-      pxRect(ctx, -1, -14, 3, 22, "#15803d");
-      pxRect(ctx, 1, -7, 3, 2, "#4ade80");
-      // Petals
-      pxRect(ctx, -3, -21, 7, 7, "#facc15");
-      pxRect(ctx, -4, -19, 9, 3, "#fde047");
-      pxRect(ctx, -1, -19, 3, 3, "#78350f");
-    } else if (tool === "spirit_lantern") {
-      pxRect(ctx, -1, -16, 3, 22, "#5c3a21");
-      pxRect(ctx, 0, -16, 7, 2, "#5c3a21");
-      pxRect(ctx, 5, -14, 1, 3, "#94a3b8");
-      drawOutlinedRect(ctx, 2, -11, 7, 8, "#fbbf24", outline);
-      pxRect(ctx, 3, -10, 5, 6, "#fef08a");
-      pxRect(ctx, 4, -8, 3, 2, "#ffffff");
-    }
-
-    ctx.restore();
-  }
-
-  function renderPantsAndLegPixelArt(ctx, custom, hipX, legOffX, legOffY, isBack, bodyY, pColor, pDark, skin, skinShadow, outline) {
-    const lx = Math.round(hipX + legOffX);
-    const ly = Math.round(-11 + bodyY * 0.3);
-    const footY = Math.round(legOffY);
-    const pants = custom.pants || "jeans";
-    const thighCol = isBack ? pDark : pColor;
-    const pHi = shadeColor(pColor, 20);
-    let bootColor = "#6f4421";
-    if (pants === "skirt" || pants === "overall_skirt") bootColor = "#5c1a24";
-    else if (pants === "cargo") bootColor = "#262b30";
-    else if (pants === "greaves") bootColor = "#64748b";
-    else if (pants === "joggers") bootColor = "#ef4444";
-    else if (pants === "hakama") bootColor = "#1e1b18";
-    const bootDark = shadeColor(bootColor, -28);
-    const bootLite = shadeColor(bootColor, 26);
-    const bCol = isBack ? bootDark : bootColor;
-
-    if (pants === "shorts") {
-      pxRect(ctx, lx - 3, ly, 6, 4, thighCol);
-      pxRect(ctx, lx - 3, ly + 3, 6, 1, isBack ? pDark : pHi);
-      pxRect(ctx, lx - 2, ly + 4, 4, Math.max(2, footY - ly - 6), isBack ? skinShadow : skin);
-      pxRect(ctx, lx - 2, footY - 6, 4, 2, "#f8fafc"); // ankle socks
-    } else if (pants === "skirt" || pants === "overall_skirt") {
-      pxRect(ctx, lx - 2, ly + 2, 4, Math.max(3, footY - ly - 4), isBack ? skinShadow : skin);
-      // Knee-high socks
-      pxRect(ctx, lx - 2, Math.max(ly + 3, footY - 8), 4, 5, isBack ? "#cbd5e1" : "#f8fafc");
-      pxRect(ctx, lx - 2, Math.max(ly + 3, footY - 8), 4, 1, pants === "overall_skirt" ? "#16a34a" : "#e11d48");
-    } else if (pants === "hakama") {
-      pxRect(ctx, lx - 4, ly - 1, 8, Math.max(5, footY - ly - 2), thighCol);
-      if (!isBack) pxRect(ctx, lx, ly, 1, Math.max(4, footY - ly - 3), pDark); // pleat fold
-      // Tabi sandal
-      pxRect(ctx, lx - 2, footY - 4, 5, 3, "#f8fafc");
-      pxRect(ctx, lx - 2, footY - 1, 6, 1, outline);
-      return;
-    } else if (pants === "greaves") {
-      pxRect(ctx, lx - 2, ly, 5, Math.max(4, footY - ly - 2), isBack ? "#475569" : "#94a3b8");
-      pxRect(ctx, lx - 3, ly + 3, 6, 3, isBack ? "#64748b" : "#cbd5e1"); // knee cop
-      if (!isBack) pxRect(ctx, lx - 1, ly + 3, 2, 1, "#ffffff");
-    } else if (pants === "joggers") {
-      pxRect(ctx, lx - 2, ly, 5, Math.max(4, footY - ly - 3), thighCol);
-      if (!isBack) pxRect(ctx, lx - 2, ly + 1, 1, Math.max(3, footY - ly - 4), "#38bdf8");
-      pxRect(ctx, lx - 2, footY - 5, 5, 2, "#f8fafc"); // ribbed cuff
-    } else {
-      pxRect(ctx, lx - 2, ly, 5, Math.max(4, footY - ly - 2), thighCol);
-      if (!isBack && pants === "jeans") {
-        pxRect(ctx, lx, ly + 1, 1, Math.max(3, footY - ly - 5), pHi);
-        pxRect(ctx, lx - 2, footY - 5, 5, 1, pHi);
-      } else if (!isBack && pants === "cargo") {
-        pxRect(ctx, lx - 3, ly + 3, 3, 4, pDark);
-        pxRect(ctx, lx - 2, ly + 3, 2, 1, "#ffd166");
+  // Stepped shapes in local pixel coordinates. A single pen works at 1x and 2x.
+  function stitch(ctx, ox = 0, oy = 0) {
+    const box = (x,y,w,h,c) => { if (w > 0 && h > 0) pxRect(ctx, ox+x, oy+y, w, h, c); };
+    function disc(x,y,rx,ry,c) {
+      for (let j=-ry; j<=ry; j++) {
+        const span = Math.round(rx * Math.sqrt(1 - (j/(ry+.36)) ** 2));
+        box(x-span,y+j,span*2+1,1,c);
       }
     }
-    // Sculpted pixel boot
-    pxRect(ctx, lx - 2, footY - 4, 5, 2, isBack ? bCol : bootLite);
-    pxRect(ctx, lx - 2, footY - 3, 6, 3, bCol);
-    pxRect(ctx, lx - 2, footY - 1, 7, 1, outline);
+    function line(x,y,u,v,w,c) {
+      const count = Math.max(1, Math.abs(u-x), Math.abs(v-y));
+      for (let i=0; i<=count; i++) box(x+(u-x)*i/count-w/2, y+(v-y)*i/count-w/2, w,w,c);
+    }
+    function bead(x,y,rx,ry,p) {
+      disc(x,y,rx+1,ry+1,ink);
+      disc(x,y,rx,ry,p[0]);
+      disc(x,y-1,rx,Math.max(1,ry-1),p[1]);
+      disc(x-1,y-1,Math.max(1,rx-1),Math.max(1,ry-2),p[2]);
+      box(x-Math.ceil(rx*.6), y-Math.ceil(ry*.65), Math.max(1,rx-1), 1, p[3]);
+    }
+    function star(x,y,c=gold) {
+      box(x-2,y,5,1,c); box(x,y-2,1,5,c); box(x,y,1,1,cream);
+    }
+    function flower(x,y,c) {
+      disc(x,y,3,3,ink);
+      for (const side of [-1,1]) {
+        box(x-1,y+side*2-1,3,3,c);
+        box(x+side*2-1,y-1,3,3,c);
+      }
+      box(x-1,y-1,3,3,gold); box(x-1,y-1,2,1,cream);
+    }
+    return { box, disc, line, bead, star, flower };
   }
 
-  function renderTorsoAndShirtPixelArt(ctx, custom, lean, bodyY, sColor, sDark, sLite, pColor, skin, skinWarm, outline) {
-    const shirt = custom.shirt || "overalls";
-    const tx = Math.round(-9 + lean);
-    const ty = Math.round(-26 + bodyY);
-    pxRect(ctx, tx - 1, ty - 1, 20, 16, outline);
-    pxRect(ctx, tx, ty, 18, 14, sColor);
-    pxRect(ctx, tx, ty, 5, 14, sDark);
-    pxRect(ctx, tx + 11, ty + 1, 6, 4, sLite);
-    pxRect(ctx, tx + 7, ty, 5, 2, skinWarm);
-    pxRect(ctx, tx + 8, ty, 3, 1, skin);
+  // Old save keys remain valid. Each set is now an original island explorer.
+  const regalia = {
+    banana:    ["กล้วยหอมจอมซน","banana","buzz","poncho","#ffcf36","#975236","none"],
+    kirito:    ["ผู้ส่งสารราตรี","raven","wolfcut","royal","#484e96","#222335","hero_cape"],
+    naruto:    ["จิ้งจอกสวนชา","fox","messy","haori","#d34d35","#523b4e","tail"],
+    luffy:     ["กัปตันท่าเมล็ด","captain","wavy","vest","#237b91","#2e3e65","backpack"],
+    goku:      ["ผู้พิทักษ์อรุณ","sun","braidcrown","armor","#f08933","#953451","wings_angel"],
+    dino:      ["ไดโนต้นกล้า","dino","buzz","hoodie","#35b681","#168378","tail"],
+    cyber:     ["ผู้ช่วยสวนกล","bot","buzz","armor","#69d6d3","#394471","mechanism"],
+    druid:     ["เจ้าป่ากิ่งทอง","stag","long","tunic","#3e9569","#613c4b","seed_basket"],
+    alchemist: ["นักกลั่นละอองดาว","potion","sidebraid","labcoat","#e5e2e2","#6a4696","backpack"],
+    samurai:   ["ซามูไรทุ่งรวงทอง","crest","bun","armor","#ab3c49","#463152","katana_back"],
+    astronaut: ["นักบินอวกาศ","space","short","armor","#ebeaff","#849bbb","mechanism"],
+    reaper:    ["ผู้เก็บเกี่ยวจันทรา","shade","bob","royal","#66468b","#392653","wings_demon"]
+  };
+  function dressSet(c) {
+    const set = Object.hasOwn(regalia, c.costume) && regalia[c.costume];
+    if (!set) return c;
+    const [,hat,hairStyle,shirt,shirtColor,pantsColor,backItem] = set;
+    return { ...c, hat, hairStyle, shirt, shirtColor, pantsColor, backItem, tool:"none",
+      pants: c.costume === "samurai" ? "hakama" : shirt === "armor" ? "greaves" : "jeans" };
+  }
 
-    if (shirt === "overalls") {
-      pxRect(ctx, tx + 2, ty, 3, 12, pColor);
-      pxRect(ctx, tx + 12, ty, 3, 12, pColor);
-      pxRect(ctx, tx + 1, ty + 7, 16, 6, pColor);
-      pxRect(ctx, tx + 1, ty + 7, 16, 1, shadeColor(pColor, 26));
-      pxRect(ctx, tx + 6, ty + 9, 6, 3, shadeColor(pColor, -18)); // front bib pocket
-      pxRect(ctx, tx + 2, ty + 6, 3, 2, "#ffd166");
-      pxRect(ctx, tx + 12, ty + 6, 3, 2, "#ffd166");
-    } else if (shirt === "plaid") {
-      pxRect(ctx, tx, ty + 4, 18, 2, "rgba(255,255,255,0.3)");
-      pxRect(ctx, tx, ty + 9, 18, 2, "rgba(0,0,0,0.22)");
-      pxRect(ctx, tx + 5, ty, 2, 14, "rgba(255,255,255,0.25)");
-      pxRect(ctx, tx + 11, ty, 2, 14, "rgba(255,255,255,0.25)");
-      pxRect(ctx, tx + 8, ty + 2, 2, 9, "#e2e8f0");
-    } else if (shirt === "armor") {
-      pxRect(ctx, tx + 1, ty + 1, 16, 11, "#6d4218");
-      pxRect(ctx, tx + 2, ty + 2, 14, 9, "#8a5624");
-      pxRect(ctx, tx - 1, ty, 5, 4, "#94a3b8"); // steel pauldron
-      pxRect(ctx, tx + 14, ty, 5, 4, "#cbd5e1");
-      pxRect(ctx, tx + 6, ty + 3, 6, 5, "#d49b28");
-      pxRect(ctx, tx + 7, ty + 4, 4, 3, "#ffeaa7");
-    } else if (shirt === "vest") {
-      pxRect(ctx, tx + 5, ty, 8, 13, "#f8fafc");
-      pxRect(ctx, tx + 8, ty + 2, 2, 7, "#dc2626"); // silk cravat
-      pxRect(ctx, tx, ty, 6, 13, sColor);
-      pxRect(ctx, tx + 12, ty, 6, 13, sColor);
-      pxRect(ctx, tx + 3, ty + 8, 4, 1, "#ffd166"); // pocket watch chain
-    } else if (shirt === "tunic") {
-      pxRect(ctx, tx + 8, ty + 2, 2, 5, "#f8fafc"); // laced front
-      pxRect(ctx, tx - 1, ty + 12, 20, 4, sDark);
-      pxRect(ctx, tx - 1, ty + 15, 20, 1, "#ffd166");
-    } else if (shirt === "hoodie") {
-      // Draped hood + kangaroo pocket + drawstrings
-      pxRect(ctx, tx - 3, ty - 1, 6, 5, sDark);
-      pxRect(ctx, tx + 6, ty + 2, 2, 5, "#f8fafc");
-      pxRect(ctx, tx + 10, ty + 2, 2, 5, "#f8fafc");
-      pxRect(ctx, tx + 3, ty + 7, 12, 5, sDark);
-      pxRect(ctx, tx, ty + 12, 18, 2, sLite);
-    } else if (shirt === "haori") {
-      pxRect(ctx, tx + 6, ty, 6, 13, "#0f172a"); // inner kimono
-      pxRect(ctx, tx + 6, ty + 1, 2, 6, "#f8fafc");
-      pxRect(ctx, tx + 10, ty + 1, 2, 6, "#f8fafc");
-      pxRect(ctx, tx + 7, ty + 5, 4, 1, "#ffd166"); // haori-himo cord
-      pxRect(ctx, tx, ty + 12, 18, 2, "#ffd166");
-    } else if (shirt === "labcoat") {
-      pxRect(ctx, tx, ty, 18, 15, "#f8fafc");
-      pxRect(ctx, tx, ty, 4, 15, "#cbd5e1");
-      pxRect(ctx, tx + 5, ty, 8, 11, sColor); // inner shirt
-      pxRect(ctx, tx + 2, ty + 6, 4, 4, "#e2e8f0"); // coat pocket + pens
-      pxRect(ctx, tx + 3, ty + 5, 1, 2, "#ef4444");
-      pxRect(ctx, tx + 4, ty + 5, 1, 2, "#3b82f6");
-      pxRect(ctx, tx + 11, ty + 4, 3, 3, "#10b981"); // id badge
-    } else if (shirt === "royal") {
-      pxRect(ctx, tx - 1, ty - 1, 5, 3, "#ffd166"); // gold epaulets
-      pxRect(ctx, tx + 14, ty - 1, 5, 3, "#ffd166");
-      pxRect(ctx, tx + 7, ty + 1, 4, 11, "#fef08a"); // center embroidery
-      pxRect(ctx, tx + 2, ty + 1, 14, 2, "#f8fafc"); // ermine collar
-      pxRect(ctx, tx + 8, ty + 4, 2, 2, "#ef4444"); // ruby brooch
-    } else if (shirt === "poncho") {
-      pxRect(ctx, tx - 2, ty, 22, 12, sColor);
-      pxRect(ctx, tx - 2, ty + 7, 22, 2, "#ffd166");
-      pxRect(ctx, tx - 2, ty + 9, 22, 2, "#52b788");
-      for (let f = 0; f < 22; f += 3) {
-        pxRect(ctx, tx - 2 + f, ty + 12, 2, 3, "#fde68a"); // fringe tassels
+  function hairBehind(pen, style, p, lag) {
+    const { box, line, bead, flower } = pen;
+    function braid(x,y,dir,count) {
+      for (let i=0;i<count;i++) bead(x+dir*(i%2)+Math.round(i*lag/count),y+i*4,3,3,p);
+      box(x+lag-2,y+count*4-1,5,2,gold);
+      bead(x+lag,y+count*4+3,2,3,p);
+    }
+    if (["long","hime","wavy","wolfcut","halfup","braidcrown","lotus"].includes(style)) {
+      const len = style === "wolfcut" ? 12 : style === "hime" ? 18 : 22;
+      for (let i=-2; i<=2; i++) {
+        const x = i*4 - 1, end = len + (i%2 ? 0 : 2);
+        line(x,0,x+lag,end,7,ink);
+        line(x,0,x+lag,end,5,p[1]);
+        line(x-1,1,x-1+lag,end-1,2,p[2]);
+        if (style === "wavy") bead(x+lag-1,end,4,5,p);
       }
     }
-
-    // Belt & gold clasp (skip over labcoat/poncho hem)
-    if (shirt !== "poncho" && shirt !== "labcoat") {
-      pxRect(ctx, tx, ty + 11, 18, 3, "#3b2313");
-      pxRect(ctx, tx + 7, ty + 11, 5, 3, "#ffd166");
+    if (style === "ponytail" || style === "halfup") {
+      bead(-12,-6,4,5,dye("#ed5f53"));
+      bead(-16,-3,5,7,p); bead(-16+lag,5,4,7,p);
+      line(-15+lag,9,-20+lag,13,4,p[1]);
     }
+    if (style === "sidebraid" || style === "plaits") braid(-12,5,-1,5);
+    if (style === "plaits") braid(10,6,1,4);
+    if (style === "drill" || style === "twintail") for(const d of [-1,1]) {
+      bead(d*12,-4,3,3,dye("#d94a67"));
+      for(let i=0;i<4;i++) bead(d*(15-i)+lag,i*5,style==="drill"?5-i:4,style==="drill"?3:5,p);
+    }
+    if (["bob","hime","wolfcut","afro","curls"].includes(style)) {
+      for(const d of [-1,1]) bead(d*9,3,4,style==="bob"?9:7,p);
+    }
+    if (style === "lotus") flower(-11,7,"#ff8fa7");
+  }
+
+  function drawFringe(pen, style, p, covered) {
+    if (style === "bald") return;
+    const { box, disc, line, bead, flower } = pen;
+    const close = style === "buzz" || style === "undercut";
+    const curls = ["afro","curls","wavy"].includes(style);
+    if (!covered) {
+      if (style === "bun" || style === "odango" || style === "lotus") {
+        for (const x of style === "odango" ? [-9,9] : [-5]) {
+          bead(x,-14,5,5,p); box(x-4,-11,9,2,gold);
+          if (style === "lotus") flower(x-4,-15,"#ff86a2");
+        }
+      }
+      if (style === "mohawk" || style === "ultra" || style === "spiky" || style === "messy") {
+        const h = style==="ultra" ? 10 : style==="mohawk"? 8 : 5;
+        for(let i=-2;i<=2;i++) {
+          const x=i*4, y=-10-h+Math.abs(i)*2+(style==="messy"?i%2*3:0);
+          line(x,-8,x-3,y,4,p[0]); line(x,-9,x-3,y,2,p[2]); box(x-4,y-1,2,2,p[3]);
+        }
+      }
+      if (style === "ahoge") {
+        line(0,-10,3,-17,2,p[1]); line(3,-17,8,-16,2,p[2]); box(8,-16,1,3,p[3]);
+      }
+    }
+    const depth = close ? 4 : 6;
+    bead(0,-6,11,depth,p);
+    if (!close) {
+      box(-11,-6,4,12,p[1]); box(-10,-6,2,10,p[2]); box(9,-6,3,8,p[1]);
+    }
+    if (curls) {
+      const size = style==="afro"?5:3;
+      for(let i=-2;i<=2;i++) bead(i*5,-9+Math.abs(i)*2, size,size,p);
+      bead(-9,0,3,4,p); bead(9,-3,3,3,p);
+    } else if (style !== "buzz") {
+      // Vary fringe length and sweep without covering the eye line.
+      const straight = style==="hime" || style==="bob" || style==="plaits";
+      const side = ["slick","long","sidebraid","halfup","ponytail","undercut"].includes(style);
+      const locks = straight ? [1,1,0,1,0] : side ? [4,2,0,-2,-3] :
+        style==="emo" ? [5,7,3,0,-2] : style==="spiky" ? [0,-2,2,-2,0] : [3,0,2,-1,1];
+      locks.forEach((end,i)=>{
+        const x=-8+i*4, tip=x+(side?-2:i%2?1:0);
+        line(x,-6,tip,end-1,4,p[1]);
+        line(x,-6,tip,end-2,3,p[2]);
+        box(x-1,-6+(i%2),3,1,p[3]);
+        if (!straight) box(tip-1,end,2,1,p[0]);
+      });
+    }
+    if (style === "braidcrown") for(let i=0;i<6;i++) bead(-10+i*4,-6+Math.abs(i-3),2,2,p);
+    if (style === "braidcrown" || style === "lotus") flower(-9,-1,style==="lotus"?"#ff81a3":"#fff3c0");
+    if (style === "halfup") { line(-12,0,-8,-5,2,gold); box(-13,0,3,3,cream); }
+    if (style === "messy" || style === "wolfcut") {
+      line(-9,0,-14,6,3,p[1]); line(-9,-2,-14,1,2,p[2]);
+    }
+  }
+
+  function millinery(pen, hat, p, frame) {
+    const {box,disc,bead,line,flower,star} = pen;
+    const red = "#e25254", jade = "#198467", mint = "#9affda", steel = "#8299be";
+    function band(y,color,trim) {
+      box(-12,y-1,25,5,ink); box(-12,y,25,3,color); box(-11,y,22,1,trim);
+    }
+    function ears(base,inside) {
+      for (const d of [-1,1]) {
+        line(d*8,-9,d*12,-16,7,ink); line(d*8,-9,d*12,-16,5,base);
+        line(d*8,-9,d*11,-14,2,inside);
+      }
+    }
+    function glass(x,y,w) {
+      disc(x,y,w+1,4,ink); disc(x,y,w,3,"#2e5278");
+      box(x-w+1,y-1,w,2,"#62c4d7");box(x-w+2,y-2,2,2,"#e9ffff");
+    }
+    function sprig(x,y) {
+      line(x,y,x,y-6,2,jade);
+      for (const d of [-1,1]) {
+        const v=y-(d===1?8:6);
+        bead(x+d*4,v,4,2,dye(leaf)); box(x+d*3,v,2,1,mint);
+      }
+    }
+    switch (hat) {
+      case "straw": case "cowboy": case "witch": case "potion": case "captain": {
+        const cloth = dye(({straw:"#edb655",cowboy:"#a45932",witch:"#674388",potion:"#266471",captain:"#245572"})[hat]);
+        if (hat==="witch" || hat==="potion") {
+          for (let i=0;i<12;i++) box(-11+i-Math.floor(i*i/13),-11-i,22-i*1.6,2,cloth[i%4?2:1]);
+          box(-15,-22,10,3,cloth[1]); star(-15,-19);
+        }
+        bead(0,-11,11,hat==="captain"?7:5,cloth);
+        band(-9,hat==="straw"?red:cloth[0],gold);
+        bead(0,-6,hat==="captain"?13:16,2,cloth);
+        if (hat==="cowboy" || hat==="captain") for(const d of [-1,1]) line(d*11,-6,d*15,-10,4,cloth[1]);
+        if (hat==="straw") flower(-9,-8,"#ffec9e");
+        else star(hat==="captain"?2:-8,-10);
+        break;
+      }
+      case "beret": case "bandana": case "pirate": {
+        const fabric=hat==="beret"?"#875388":hat==="bandana"?red:"#3e315a";
+        bead(-2,-10,13,hat==="beret"?6:4,dye(fabric));
+        band(-7,dye(fabric)[1],fabric);
+        if(hat==="beret"){box(-3,-18,3,3,ink);flower(-9,-8,"#f28c76");}
+        else {line(-10,-7,-16,-1,4,fabric);line(-10,-6,-14,-10,3,fabric);star(4,-9,cream);}
+        break;
+      }
+      case "knight": case "crest": case "bot": case "space": case "raven":
+      case "dino": case "fox": case "shade": case "banana": {
+        const cap = dye(({knight:steel,crest:"#803247",bot:"#3c98ac",space:"#d9e3ee",dino:"#37ba7a",
+          fox:"#d96539",raven:"#3d3762",shade:"#653887",banana:"#fcd546"})[hat]);
+        if(hat==="fox"||hat==="raven") ears(cap[2],cream);
+        for (const d of [-1,1]) bead(d*11,2,3,8,cap);
+        bead(0,-9,13,7,cap);
+        if(hat==="space" || hat==="bot") {
+          for(const d of [-1,1]) {bead(d*13,2,2,4,dye(steel));box(d*13-1,1,3,3,mint);}
+          if(hat==="bot"){line(-8,-12,-12,-18,2,steel);bead(-12,-19,2,2,dye(red));}
+          else {box(-9,-4,18,1,"#b7ffff");box(-9,-3,4,1,cream);}
+        } else if(hat==="banana"){
+          line(-2,-12,4,-21,6,cap[2]);box(3,-24,5,4,jade);star(-7,-9);
+        } else if(hat==="knight" || hat==="crest"){
+          band(-7,cap[0],gold);
+          if(hat==="crest") for(const d of [-1,1])line(0,-8,d*13,-18,3,gold);
+          else {bead(-6,-16,5,3,dye(red));line(-9,-16,-15,-13,3,red);}
+          star(0,-8);
+        } else {
+          for(const d of [-1,1]) {
+            box(4*d-1,-10,3,4,ink); box(4*d-1,-10,1,1,cream);
+            if(hat==="dino"||hat==="shade")box(d*7,-4,2,3,cream);
+          }
+          if(hat==="dino")sprig(1,-14);
+          else star(0,-6,hat==="raven"?mint:gold);
+        }
+        break;
+      }
+      case "santa":
+        bead(-2,-11,11,6,dye(red)); line(-8,-13,-15,-7,5,red);
+        bead(-15,-6,3,3,dye(cream));band(-8,cream,"#fff");break;
+      case "crown": case "circlet": case "king": case "sun": case "lotus_pin":
+        if(hat==="lotus_pin") {flower(-10,-3,"#ff87b3");line(-10,0,-12,6,1,gold);star(-12,7);break;}
+        band(-7,hat==="crown"?jade:"#cf7c35",gold);
+        if (hat==="crown") {
+          for(let i=-2;i<=2;i++) flower(i*5,-8+i%2,i%2?cream:"#ff7c8b");
+        } else {
+          if(hat!=="circlet")for(let i=-2;i<=2;i++) {
+            const h=hat==="sun"?10-Math.abs(i)*2:5+Math.abs(i%2)*3;
+            line(5*i,-7,6*i,-7-h,3,gold);star(6*i,-7-h,hat==="sun"?red:gold);
+          }
+          bead(1,-6,2,2,dye("#27d5bc"));
+        }
+        break;
+      case "catears": ears("#583d68","#ff9da3");break;
+      case "horns": case "stag":
+        for(const d of [-1,1]){
+          const c=hat==="stag"?gold:"#c14b66";
+          line(d*8,-8,d*15,-15,5,ink);line(d*8,-8,d*15,-15,3,c);
+          line(d*15,-14,d*14,-20,2,c);
+          if(hat==="stag"){line(d*12,-11,d*10,-18,2,gold);flower(d*10,-8,cream);}
+        } break;
+      case "halo":disc(0,-17,11,3,gold);disc(0,-17,9,2,"#fdfbba");disc(0,-17,8,1,ink);star(9,-18,cream);break;
+      case "sprout": sprig(0,-11); break;
+      case "goggles": case "glasses": {
+        const y=hat==="glasses"?4:-7;
+        box(-11,y-1,24,2,ink);glass(-4,y,4);glass(7,y,4); break;
+      }
+      case "headset": for (const d of [-1,1]) {
+        line(d*11,1,d*8,-10,2,steel);bead(12*d,2,3,5,dye("#414469"));box(12*d-1,1,3,4,mint);
+      } line(-11,4,-4,8,1,ink);box(-5,7,4,2,ink);break;
+      case "foxmask":
+        ears(cream,red);disc(1,2,11,8,cream);
+        for(const d of [-1,1]){line(1+d*3,4,1+d*8,1,2,red);box(d*5,4,4,2,ink);}
+        box(0,7,3,2,red);star(1,-3,red);break;
+      case "rice": line(-11,0,-5,-13,2,gold);
+        for(let i=0;i<4;i++){box(-12+i,-6-2*i,3,2,cream);box(-8+i,-5-2*i,3,2,gold);}flower(-10,1,red);break;
+      case "mushroom":
+        bead(0,-9,15,8,dye("#d7464d"));band(-5,"#edbf81",cream);
+        for(const x of [-11,-5,3,10])disc(x,-13+Math.floor(Math.abs(x)/3),2,2,cream);
+        break;
+      case "firefly": bead(-11,-7,4,3,dye(jade));star(-12,-7,cream);
+        line(-13,-4,-15,4,1,gold);star(-15,5+Math.round(Math.sin(frame)),mint);break;
+    }
+  }
+
+  function pack(pen, item, k, p) {
+    const {box,bead,disc,line,star,flower}=pen;
+    const wind=Math.round(k.capeLift), x=-13;
+    if(item==="hero_cape"){
+      const cloth=dye("#7156ab");
+      for(let i=0;i<22;i++){
+        const edge=-10-Math.round(i*.6)-wind, y=i-26;
+        box(edge,y,5-edge,1,cloth[0]);box(edge+1,y,-edge-3,1,cloth[1]);
+        box(edge+3,y,Math.round(i*.25)+1,1,cloth[2]);if(i===20)box(edge+2,y,-edge-4,1,gold);
+      }
+      star(-16-wind,-11);
+    } else if(item?.startsWith("wings_")) {
+      const fairy=item==="wings_fairy", demon=item==="wings_demon";
+      const feather=dye(fairy?"#54ddce":demon?"#b54277":"#dbe5ff");
+      for (let i=3;i>=0;i--){
+        const xx=-24+i*3, yy=-31+7*i-wind;
+        line(-6,-18,xx,yy,8,ink);line(-6,-18,xx,yy,6,feather[1]);
+        line(-7,-19,xx,yy-1,4,feather[2]);
+        line(-9,-19,xx-2,yy-3,1,feather[4]);
+        if(fairy) star(xx, yy,cream);
+        if(demon)line(xx,-30+7*i-wind,xx-3,yy+5,2,feather[0]);
+      }
+    } else if(item==="backpack" || item==="seed_basket" || item==="mechanism"){
+      const basket=item==="seed_basket", metal=item==="mechanism", bag=dye(metal?"#6c8cac":"#b76b39");
+      bead(x,-18,6,9,bag);box(x-6,-18,12,2,bag[0]);
+      if(basket) {
+        for(let y=-21;y<-10;y+=3)box(x-6,y,12,1,bag[3]);
+        for(let i=0;i<3;i++)bead(x-4+i*4,-26-i%2*3,3,3,dye(i%2?leaf:"#ff8351"));
+      }else{
+        bead(x,-25,7,3,dye(metal?"#e4e9ff":"#3ca197"));
+        box(x-5,-20,6,8,bag[1]);box(x-4,-19,4,2,gold);
+        if(metal)box(x-4,-12,4,5,"#79ecfd");
+      }
+    } else if(item==="katana_back"){
+      for(const side of [-1,1]){
+        line(-13*side,-5,15*side,-32,4,ink);line(-13*side,-5,15*side,-32,2,"#927eab");
+        line(9*side,-29,14*side,-24,2,gold);
+      }
+    } else if(item==="tail"){
+      line(-4,-11,-15,-9,8,p[0]);line(-15,-9,-21,-17-wind,7,p[1]);
+      bead(-19,-13-wind,5,6,p);bead(-22,-18-wind,3,3,dye(cream));
+    } else if(item==="bloom_pack"){
+      line(-8,-13,-20,-31,3,"#20745e");bead(-15,-15,6,6,dye("#995347"));
+      flower(-21,-31-wind,"#f79d53");flower(-16,-26,"#fc7e9a");flower(-21,-23,cream);
+    }
+  }
+
+  function carry(pen, tool, x,y) {
+    const {box,bead,line,flower,star}=pen;
+    const brass=dye("#dc9841"), aqua=dye("#46babc"), jade="#238564";
+    if (tool==="watering_can") {
+      bead(x-1,y+4,6,4,brass);
+      line(x-4,y+4,x-10,y-2,3,gold);box(x-12,y-3,4,2,cream);star(x+1,y+4);
+    } else if (tool==="spirit_lantern" || tool==="berry_light") {
+      line(x,y,x-5,y+3,1,gold);bead(x-5,y+6,4,4,tool==="berry_light"?dye("#ec477b"):brass);
+      box(x-9,y+1,9,2,jade);box(x-8,y+10,7,2,jade);star(x-5,y+5,cream);
+    } else if(tool && tool!=="none"){
+      const u=Math.max(-23,x-8), v=y-16;
+      line(x+2,y+6,u,v,4,ink);line(x+2,y+6,u,v,2,"#ce804a");
+      if(tool==="magnifying"){bead(u,v,5,5,brass);bead(u,v,4,4,aqua);}
+      else if(tool==="golden_hoe"){box(u-6,v,10,3,gold);line(u-6,v,u-4,v+6,3,cream);}
+      else if(tool==="harvest_scythe"){
+        line(u-4,v+7,u-5,v,3,"#7ac7d7");line(u-5,v,u+3,v-6,3,cream);line(u+3,v-6,u+8,v-6,2,cream);
+      }else if(tool==="sunflower_wand"){flower(u,v,gold);bead(u,v,2,2,dye("#974838"));}
+      else {bead(u,v,4,5,aqua);star(u,v,cream);line(u,v+5,u+5,v+2,2,leaf);}
+    }
+  }
+
+  function tailor(pen, suit, shirt, cloth, denim) {
+    const {box,line,bead,star}=pen;
+    const shirtInk=cloth[0], sash="#e96443";
+    box(-8,-27,17,16,ink);box(-7,-26,15,14,cloth[1]);
+    box(-4,-26,12,12,cloth[2]);box(5,-24,2,9,cloth[3]);
+    box(-7,-15,15,3,shirtInk);box(0,-15,4,3,gold);box(1,-14,2,1,ink);
+    if(shirt==="overalls"){
+      for(const x of [-4,5]){box(x,-26,2,9,denim[2]);box(x,-23,2,2,gold);}
+      box(-5,-21,12,7,denim[1]);box(-3,-21,9,6,denim[2]);box(-1,-20,5,3,denim[3]);box(0,-19,4,2,denim[1]);
+    }else if(shirt==="plaid"){
+      for(let i=0;i<3;i++){box(-7,-24+i*4,15,1,shirtInk);box(-4+i*4,-26,1,11,cloth[3]);}
+    }else if(shirt==="armor"){
+      for(const y of [-24,-20,-16]){
+        box(-7,y,15,4,shirtInk);box(-6,y,13,3,cloth[1]);box(-5,y,10,1,cloth[3]);
+      }star(1,-21,suit==="cyber"?leaf:gold);
+    }else if(shirt==="vest"||shirt==="labcoat"){
+      box(-3,-26,8,11,cream);box(0,-24,2,8,shirtInk);
+      for(const d of [-1,1])line(1+d*5,-25,1+d*2,-20,2,cloth[3]);
+      if(shirt==="labcoat"){box(-8,-16,6,8,"#cdd5ea");box(4,-16,5,8,"#ecefff");}
+    }else if(shirt==="haori"){
+      box(-5,-26,10,10,shirtInk);
+      line(-4,-26,3,-18,2,cloth[3]);line(5,-26,-2,-18,2,cream);
+      for(const d of [-1,1]){
+        box(d*7-1,-23,4,14,cloth[1]);box(d*7-1,-10,4,1,cream);
+      }
+      box(-6,-18,14,3,sash);box(-2,-18,4,3,gold);
+    }else if(shirt==="hoodie"){
+      box(-5,-18,11,3,cloth[1]);box(-6,-26,14,4,shirtInk);
+      for(const x of [-1,4])box(x,-23,1,5,cream);
+    }else{
+      if(shirt==="poncho" || shirt==="royal"){
+        for(let j=0;j<10;j++){const u=10-Math.floor(j*.92);box(1-u,j-26,u*2,2,j%4===0?gold:cloth[j<5?2:1]);}
+      }else{
+        line(-5,-26,5,-19,2,cloth[3]);line(6,-26,-5,-17,2,cream);box(-7,-18,15,3,sash);
+      }
+      if(shirt==="royal")star(2,-22,cream);
+    }
+    if(suit==="dino")box(-3,-23,8,8,cream);
+    if(suit==="banana"){box(1,-24,4,10,gold);box(-4,-24,2,9,cream);}
+    if(suit==="astronaut"){box(-4,-23,9,6,ink);box(-3,-22,5,2,leaf);box(3,-22,1,2,sash);}
   }
 
   // Climbing replaces both swinging arms. Keep the grips at different heights
@@ -701,813 +694,96 @@
     drawOutlinedRect(ctx, handX, handY, 4, 4, far ? shadeColor(skin, -20) : skin);
   }
 
-  function renderAnimePixelCharacter(ctx, ox, oy, gender, pose, frameIdx, isHero, custom) {
+  function renderAnimePixelCharacter(ctx, ox, oy, gender, pose, frameIdx, isHero, options) {
     ctx.save();
-    ctx.translate(ox, oy); // Foot-ground origin (0, 0), facing RIGHT (+X)
+    ctx.translate(ox, oy);
+    const c=dressSet(options), climb=pose==="climb", sit=pose==="sit";
+    const k=getCharacterPose(climb?"walk":sit?"idle":pose,frameIdx);
+    k.frameIdx=frameIdx;
+    k.hairLag+=Math.sin(frameIdx*Math.PI/4-.9)*(pose==="run"?1.5:.5);
+    k.capeLift+=Math.sin(frameIdx*Math.PI/4-1.7);
+    if(pose==="jump")ctx.scale(.94,1.08);
+    if(pose==="fall")ctx.scale(.96,1.05);
+    if(pose==="land"){const squash=[.18,.12,.05,0][frameIdx%4];ctx.scale(1+squash,1-squash);}
+    const x=Math.round(k.lean), y=Math.round(k.bodyY);
+    const skin=dye(c.skinColor || "#ffeaa7"), hair=dye(c.hairColor || "#e17055");
+    const cloth=dye(c.shirtColor || "#2a5298"), denim=dye(c.pantsColor || "#1a252c");
+    const style=c.hairStyle || "short", hat=c.hat || "none", shirt=c.shirt || "overalls";
+    const head=stitch(ctx,x+1,y-39), body=stitch(ctx,x,y), root=stitch(ctx);
+    const {box,line,bead}=root;
+    pack(body,c.backItem ?? (isHero?"hero_cape":"none"),k,cloth);
+    hairBehind(head,style,hair,Math.round(k.hairLag));
 
-    const isF = Boolean(gender && typeof gender === "string" && gender.includes("f"));
-    const climbing = pose === "climb";
-    const k = getCharacterPose(climbing ? "walk" : pose, frameIdx);
-    k.frameIdx = frameIdx || 0;
-    const follow = Math.sin((frameIdx || 0) * Math.PI / 4 - 0.9);
-    k.hairLag += follow * (pose === "run" || pose === "fall" ? 1.5 : 0.5);
-    k.capeLift += Math.sin((frameIdx || 0) * Math.PI / 4 - 1.7);
-    if (pose === "jump") ctx.scale(0.94, 1.08);
-    else if (pose === "fall") ctx.scale(0.96, 1.05);
-    else if (pose === "land") { const squash = [0.18, 0.12, 0.05, 0][frameIdx % 4]; ctx.scale(1 + squash, 1 - squash); }
-    const bodyY = k.bodyY;
-    const lean = k.lean;
-
-    // 1. PRESERVED + REWORKED FULL-BODY COSTUMES (WITH 8-FRAME POSE ARTICULATION)
-    if (custom.costume && custom.costume !== "none") {
-      renderCostumePixelArt(ctx, custom.costume, k, isHero, frameIdx);
-      if (climbing) {
-        renderClimbingArm(ctx, custom, k, true);
-        renderClimbingArm(ctx, custom, k, false);
+    function leg(far) {
+      const side=far?1:-1, swing=far?k.bLegX:k.fLegX;
+      let footX=pose==="idle" || pose==="interact" ? side*5 : Math.round(3*side+swing*.77), footY=Math.round(far?k.bLegY:k.fLegY);
+      if(climb){footX=far?13:6;footY=-3+side*Math.round(5*Math.sin(frameIdx*Math.PI/4));}
+      if(sit){footX=far?14:7;footY=-9;}
+      const hip=side*3+x, knee=climb||sit?footX+1:Math.round((footX+hip)/2)+1;
+      const bend=climb?Math.round(-11+(footY+3)*.45):sit?-14:Math.round((footY-15)/2);
+      const wide=["cargo","hakama","joggers"].includes(c.pants), size=wide?7:6;
+      const fabric=denim[far?1:2];
+      for(const edge of [1,0]){
+        const width=size+edge*2;
+        line(hip,-14+y,knee,bend,width,edge?ink:fabric);
+        line(knee,bend,footX,footY-4,width-1,edge?ink:c.pants==="shorts"?skin[far?1:2]:fabric);
       }
-      ctx.restore();
-      return;
+      if(c.pants==="cargo")box(knee-3,bend-3,6,4,denim[3]);
+      if(c.pants==="greaves"){box(knee-3,bend-1,6,3,gold);box(knee-2,bend,4,2,denim[3]);}
+      if(c.pants==="joggers")line(hip-2,-12,knee-2,bend,1,cream);
+      if(c.pants==="hakama")box(hip-4,-13+y,8,7,denim[1]);
+      box(footX-3,footY-5,7,5,ink);box(footX-3,footY-3,10,4,ink);
+      box(footX-2,footY-4,5,3,far?"#714245":"#ac5d3c");
+      box(footX-1,footY-2,6,2,far?"#75423f":"#c57749");box(footX-2,footY-4,4,1,gold);
     }
-
-    const skin = custom.skinColor || "#ffeaa7";
-    const skinShadow = shadeColor(skin, -28);
-    const skinWarm = shadeColor(skin, -12);
-    const hColor = custom.hairColor || "#e17055";
-    const hDark = shadeColor(hColor, -42);
-    const hLite = shadeColor(hColor, 34);
-    const sColor = custom.shirtColor || "#2a5298";
-    const sDark = shadeColor(sColor, -36);
-    const sLite = shadeColor(sColor, 26);
-    const pColor = custom.pantsColor || "#1a252c";
-    const pDark = shadeColor(pColor, -26);
-    const outline = "#14111d";
-
-    const drawArm = (shoulderX, armA, armB, isBack) => {
-      if (climbing) return renderClimbingArm(ctx, custom, k, isBack);
-      const sx = Math.round(shoulderX + lean);
-      const sy = Math.round(-25 + bodyY);
-      const shirt = custom.shirt || "overalls";
-      const sleeveBase = shirt === "vest" ? (isBack ? skinShadow : skin) : shirt === "labcoat" ? "#f8fafc" : isBack ? sDark : sColor;
-      const sleeveShade = shirt === "labcoat" ? "#cbd5e1" : isBack ? sDark : shadeColor(sColor, -20);
-      const handCol = isBack ? skinShadow : skin;
-
-      pxRect(ctx, sx + armA * 0.45 - 1, sy - 1, 6, 9, outline);
-      pxRect(ctx, sx + armA * 0.45, sy, 4, 7, sleeveBase);
-      pxRect(ctx, sx + armA * 0.45, sy + 5, 4, 2, sleeveShade);
-      pxRect(ctx, sx + armA * 0.85, sy + 6 + armB, 4, 5, sleeveBase);
-      pxRect(ctx, sx + armA * 0.95, sy + 10 + armB, 4, 3, handCol);
-      pxRect(ctx, sx + armA * 0.95, sy + 12 + armB, 4, 1, skinShadow);
-    };
-
-    // LAYER 1: BACK HAIR (behind back items & shoulders)
-    const hStyle = custom.hairStyle || "short";
-    if (hStyle === "long" || hStyle === "wavy" || hStyle === "hime" || hStyle === "wolfcut" || hStyle === "halfup") {
-      const len = hStyle === "hime" ? 22 : hStyle === "wolfcut" ? 17 : 20;
-      const bw = hStyle === "wolfcut" ? 23 : 21;
-      const bx = -12 + lean + k.hairLag;
-      pxRect(ctx, bx - 1, -41 + bodyY, bw + 2, len + 2, outline);
-      pxRect(ctx, bx, -40 + bodyY, bw, len, hDark);
-      pxRect(ctx, bx + 2, -37 + bodyY, bw - 5, Math.max(4, len - 5), hColor);
-      if (hStyle === "wolfcut") {
-        pxRect(ctx, bx - 3, -27 + bodyY, 4, 5, hDark);
-        pxRect(ctx, bx + bw - 1, -28 + bodyY, 3, 5, hDark);
+    function arm(far) {
+      if(climb) return renderClimbingArm(ctx,c,k,far);
+      const sx=x+(far?9:-7), sy=y-23;
+      const dx=Math.round(far?k.bArmA:k.fArmA), dy=Math.round(far?k.bArmB:k.fArmB);
+      const hx=sit?sx+5:sx+dx, hy=sit?-15:sy+9+dy;
+      const bare=shirt==="vest", color=bare?skin:cloth;
+      const ex=sx+Math.round(dx*.48),ey=sy+5;
+      for(const border of [1,0]){
+        line(sx,sy,ex,ey,5+border*2,border?ink:color[far?1:2]);
+        line(ex,ey,hx,hy,4+border*2,border?ink:color[far?0:1]);
       }
-    } else if (hStyle === "ultra") {
-      const bx = -13 + lean + k.hairLag;
-      pxRect(ctx, bx - 1, -41 + bodyY, 24, 36, outline);
-      pxRect(ctx, bx, -40 + bodyY, 22, 34, hDark);
-      pxRect(ctx, bx + 2, -37 + bodyY, 17, 29, hColor);
-    } else if (hStyle === "ponytail") {
-      const tx = -16 + lean + k.hairLag;
-      drawOutlinedRect(ctx, tx, -43 + bodyY, 7, 16, hDark, outline);
-      drawOutlinedRect(ctx, tx - 2 + k.hairLag * 0.4, -34 + bodyY, 5, 10, hColor, outline);
+      box(sx-2,sy-2,4,1,shirt==="armor"?gold:color[3]);
+      if (!far && !sit)carry(root,c.tool,hx,hy);
+      bead(hx,hy,2,2,skin);
     }
-
-    // LAYER 2: BACK ITEM / CAPE / WINGS / BACKPACK
-    const backItem = custom.backItem !== undefined ? custom.backItem : isHero ? "hero_cape" : "none";
-    renderBackItemPixelArt(ctx, backItem, isF, lean, bodyY, k);
-
-    // LAYER 3: BACK ARM & BACK LEG
-    drawArm(6, k.bArmA, k.bArmB, true);
-    renderPantsAndLegPixelArt(ctx, custom, -2, k.bLegX, k.bLegY, true, bodyY, pColor, pDark, skin, skinShadow, outline);
-
-    // LAYER 4: FRONT LEG
-    renderPantsAndLegPixelArt(ctx, custom, 2, k.fLegX, k.fLegY, false, bodyY, pColor, pDark, skin, skinShadow, outline);
-
-    // Pleated skirt flare above legs
-    if (custom.pants === "skirt" || custom.pants === "overall_skirt") {
-      ctx.fillStyle = pDark;
-      ctx.beginPath();
-      ctx.moveTo(-10 + lean, -15 + bodyY);
-      ctx.lineTo(10 + lean, -15 + bodyY);
-      ctx.lineTo(13 + lean, -7 + bodyY);
-      ctx.lineTo(-12 + lean, -7 + bodyY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = pColor;
-      ctx.beginPath();
-      ctx.moveTo(-9 + lean, -15 + bodyY);
-      ctx.lineTo(9 + lean, -15 + bodyY);
-      ctx.lineTo(11 + lean, -8 + bodyY);
-      ctx.lineTo(-10 + lean, -8 + bodyY);
-      ctx.closePath();
-      ctx.fill();
-      pxRect(ctx, -4 + lean, -14 + bodyY, 2, 6, pDark);
-      pxRect(ctx, 3 + lean, -14 + bodyY, 2, 6, pDark);
-      pxRect(ctx, -10 + lean, -9 + bodyY, 21, 1, custom.pants === "overall_skirt" ? "#ffd166" : shadeColor(pColor, 28));
-    }
-
-    // LAYER 5: SHADED TORSO & 10 SHIRT VARIANTS
-    renderTorsoAndShirtPixelArt(ctx, custom, lean, bodyY, sColor, sDark, sLite, pColor, skin, skinWarm, outline);
-
-    // LAYER 6: SCULPTED ANIME HEAD, NECK SHADOW & EXPRESSIVE EYES
-    const hx = Math.round(-8 + lean);
-    const hy = Math.round(-43 + bodyY);
-    pxRect(ctx, hx + 5, hy + 15, 6, 3, skinShadow);
-    pxRect(ctx, hx - 1, hy - 1, 18, 17, outline);
-    pxRect(ctx, hx, hy, 16, 15, skin);
-    pxRect(ctx, hx, hy + 1, 3, 13, skinWarm);
-    pxRect(ctx, hx + 2, hy + 13, 12, 2, skinShadow);
-    pxRect(ctx, hx - 1, hy + 7, 2, 4, skinWarm);
-
-    if (custom.hat !== "glasses" && hStyle !== "emo") {
-      if (k.blink) {
-        pxRect(ctx, hx + 6, hy + 8, 3, 1, outline);
-        pxRect(ctx, hx + 12, hy + 8, 3, 1, outline);
-      } else {
-        pxRect(ctx, hx + 6, hy + 4, 3, 1, hDark);
-        pxRect(ctx, hx + 12, hy + 4, 3, 1, hDark);
-        pxRect(ctx, hx + 6, hy + 6, 3, 4, "#ffffff");
-        pxRect(ctx, hx + 7, hy + 6, 2, 4, "#1e1b2e");
-        pxRect(ctx, hx + 7, hy + 6, 1, 1, "#ffffff");
-        pxRect(ctx, hx + 12, hy + 6, 3, 4, "#ffffff");
-        pxRect(ctx, hx + 13, hy + 6, 2, 4, "#1e1b2e");
-        pxRect(ctx, hx + 13, hy + 6, 1, 1, "#ffffff");
+    leg(true);leg(false);
+    if (!climb) arm(true);
+    if(c.pants==="skirt"||c.pants==="overall_skirt"){
+      for(let i=0;i<6;i++){
+        const w=7+Math.floor(i*.7);
+        body.box(-w,-14+i,w*2,1,i===5?(c.pants==="skirt"?denim[3]:gold):denim[1]);
+        if (i!==5)for(const v of [-4,0,4])body.box(v,-14+i,2,1,denim[2]);
       }
-    } else if (hStyle === "emo") {
-      pxRect(ctx, hx + 12, hy + 6, 3, 4, "#ffffff");
-      pxRect(ctx, hx + 13, hy + 6, 2, 4, "#1e1b2e");
-      pxRect(ctx, hx + 13, hy + 6, 1, 1, "#ffffff");
     }
-    pxRect(ctx, hx + 4, hy + 10, 2, 1, "rgba(255, 107, 129, 0.45)");
-    pxRect(ctx, hx + 14, hy + 10, 2, 1, "rgba(255, 107, 129, 0.45)");
-    pxRect(ctx, hx + 10, hy + 12, 2, 1, skinShadow);
-
-    // LAYER 7: ALL 24 HAIRSTYLES (REMAKED + 4 NEW)
-    renderHairstylePixelArt(ctx, hx, hy, hStyle, hColor, hDark, hLite, k);
-
-    // LAYER 8: ALL 20 HATS & HEADGEAR (REMAKED + 6 NEW)
-    renderHatPixelArt(ctx, hx, hy, custom.hat || "none", hColor, frameIdx);
-
-    // LAYER 9: FRONT ARM & HELD HAND TOOL
-    drawArm(-7, k.fArmA, k.fArmB, false);
-    renderToolPixelArt(ctx, custom.tool || "none", lean, bodyY, k);
-
+    tailor(body,c.costume,shirt,cloth,denim);
+    // Three-quarter face with stepped jaw, warm cheeks and a separate blink layer.
+    head.disc(0,0,11,12,ink);head.disc(0,0,10,11,skin[1]);head.disc(1,1,9,10,skin[2]);
+    head.box(-7,0,16,8,skin[2]);head.box(-4,8,11,2,skin[2]);
+    head.bead(-10,5,2,2,skin);
+    for(const eye of [-3,6]){
+      const h=eye===6?3:4;
+      head.box(eye-1,0,h,1,hair[0]);
+      if(k.blink){head.box(eye-1,5,h,1,ink);continue;}
+      head.box(eye-2,3,h+1,4,"#fff8de");head.box(eye-1,2,h,5,ink);
+      head.box(eye,5,h-1,2,"#764243");head.box(eye,2,1,2,"#fff");
+      if(gender==="farmer_f" || gender==="f")head.box(eye-2,2,1,1,ink);
+    }
+    head.box(-7,7,3,1,"#f28b76");head.box(8,7,2,1,"#f28b76");head.box(1,8,3,1,"#994e4b");
+    const open=["none","firefly","rice","lotus_pin","sprout","crown","halo","glasses","circlet","headset","catears"].includes(hat);
+    drawFringe(head,style,hair,!open);
+    millinery(head,hat,cloth,frameIdx);
+    if (c.backItem==="hero_cape") {
+      body.box(-8,-28,17,3,"#a2394b");body.box(-6,-28,14,2,"#fa714f");body.star(-5,-26);
+    }
+    // Forward grips sit in front of wide hats, hair and padded hoods.
+    if (climb) arm(true);
+    arm(false);
     ctx.restore();
-  }
-
-  function renderHairstylePixelArt(ctx, hx, hy, hStyle, hColor, hDark, hLite, k) {
-    const outline = "#14111d";
-
-    // Seamless outer-only crown painter: draws top & upper-side outlines only (no bottom seam across forehead)
-    const paintCrown = (topY = -3, h = 6, leftExt = 1, rightExt = 1) => {
-      const x0 = hx - leftExt;
-      const w = 16 + leftExt + rightExt;
-      pxRect(ctx, x0 - 1, hy + topY - 1, w + 2, 1, outline);
-      pxRect(ctx, x0 - 1, hy + topY, 1, h, outline);
-      pxRect(ctx, x0 + w, hy + topY, 1, h, outline);
-      pxRect(ctx, x0, hy + topY, w, h, hColor);
-      pxRect(ctx, x0 + 3, hy + topY + 1, Math.max(4, w - 6), 2, hLite);
-    };
-
-    if (hStyle === "bald") {
-      pxRect(ctx, hx + 4, hy + 1, 5, 2, "rgba(255,255,255,0.55)");
-      pxRect(ctx, hx + 10, hy + 2, 2, 1, "rgba(255,255,255,0.35)");
-      return;
-    }
-
-    if (hStyle === "buzz") {
-      paintCrown(-2, 4, 0, 0);
-      pxRect(ctx, hx - 1, hy + 1, 2, 6, hDark);
-      pxRect(ctx, hx + 15, hy + 1, 1, 4, hDark);
-      return;
-    }
-
-    if (hStyle === "mohawk") {
-      // Shaved skin sides + centered tall punk crest
-      drawOutlinedRect(ctx, hx + 4, hy - 10, 7, 12, hColor, outline);
-      pxRect(ctx, hx + 6, hy - 9, 3, 9, hLite);
-      pxRect(ctx, hx + 4, hy - 3, 2, 5, hDark);
-      return;
-    }
-
-    if (hStyle === "afro") {
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.ellipse(hx + 8, hy + 1, 15, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = hDark;
-      ctx.beginPath();
-      ctx.ellipse(hx + 8, hy + 1, 14, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = hColor;
-      ctx.beginPath();
-      ctx.ellipse(hx + 9, hy, 12, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      pxRect(ctx, hx + 6, hy - 8, 6, 3, hLite);
-      return;
-    }
-
-    if (hStyle === "long" || hStyle === "ultra") {
-      const drop = hStyle === "ultra" ? 31 : 19;
-      paintCrown(-3, 6, 2, 1);
-      pxRect(ctx, hx - 3, hy + 2, 1, drop, outline);
-      pxRect(ctx, hx - 2, hy + 2, 5, drop, hColor);
-      pxRect(ctx, hx - 1, hy + 7, 2, Math.max(4, drop - 10), hLite);
-      pxRect(ctx, hx + 14, hy + 2, 3, drop - 3, hColor);
-      pxRect(ctx, hx + 4, hy + 2, 3, 4, hColor);
-      pxRect(ctx, hx + 10, hy + 2, 4, 3, hColor);
-    } else if (hStyle === "spiky") {
-      paintCrown(-2, 5, 1, 1);
-      drawOutlinedRect(ctx, hx, hy - 6, 4, 5, hColor, outline);
-      drawOutlinedRect(ctx, hx + 5, hy - 9, 5, 8, hLite, outline);
-      drawOutlinedRect(ctx, hx + 11, hy - 7, 4, 6, hColor, outline);
-      pxRect(ctx, hx, hy - 2, 16, 4, hColor); // blend base cleanly into spikes
-      pxRect(ctx, hx + 2, hy + 1, 3, 3, hColor);
-      pxRect(ctx, hx + 8, hy + 1, 3, 4, hColor);
-      pxRect(ctx, hx + 13, hy + 1, 3, 5, hColor);
-      pxRect(ctx, hx - 2, hy + 2, 3, 6, hDark);
-    } else if (hStyle === "ponytail") {
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx - 2, hy + 2, 3, 6, hDark);
-      pxRect(ctx, hx + 3, hy + 2, 3, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 4, 4, hColor);
-      pxRect(ctx, hx - 4, hy - 2, 3, 3, "#ffd166"); // tie
-      pxRect(ctx, hx - 8 + k.hairLag, hy - 3, 5, 15, hColor);
-      pxRect(ctx, hx - 7 + k.hairLag, hy + 1, 2, 8, hLite);
-    } else if (hStyle === "bob") {
-      paintCrown(-3, 6, 2, 2);
-      pxRect(ctx, hx - 4, hy + 2, 1, 12, outline);
-      pxRect(ctx, hx - 3, hy + 2, 5, 12, hColor);
-      pxRect(ctx, hx + 14, hy + 2, 3, 11, hColor);
-      pxRect(ctx, hx + 17, hy + 2, 1, 11, outline);
-      pxRect(ctx, hx + 2, hy + 2, 12, 2, hColor);
-      pxRect(ctx, hx - 1, hy + 13, 3, 1, outline);
-    } else if (hStyle === "bun") {
-      paintCrown(-2, 5, 1, 1);
-      pxRect(ctx, hx - 2, hy + 2, 3, 6, hDark);
-      pxRect(ctx, hx + 3, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 4, 3, hColor);
-      drawOutlinedRect(ctx, hx + 4, hy - 8, 8, 6, hColor, outline);
-      pxRect(ctx, hx + 5, hy - 7, 4, 2, hLite);
-      pxRect(ctx, hx + 7, hy - 5, 2, 2, "#ffd166");
-    } else if (hStyle === "twintail") {
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx + 2, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 4, 3, hColor);
-      drawOutlinedRect(ctx, hx - 6 + k.hairLag, hy, 5, 16, hColor, outline);
-      drawOutlinedRect(ctx, hx + 15, hy, 4, 16, hColor, outline);
-      pxRect(ctx, hx - 5 + k.hairLag, hy + 5, 2, 7, hLite);
-      pxRect(ctx, hx - 5 + k.hairLag, hy, 3, 2, "#ff4d6d");
-      pxRect(ctx, hx + 16, hy, 3, 2, "#ff4d6d");
-    } else if (hStyle === "undercut") {
-      pxRect(ctx, hx - 1, hy + 1, 4, 7, hDark);
-      paintCrown(-5, 6, 0, 2);
-      pxRect(ctx, hx + 13, hy, 4, 3, hColor);
-    } else if (hStyle === "wavy") {
-      paintCrown(-3, 6, 2, 1);
-      pxRect(ctx, hx - 3, hy + 2, 4, 8, hColor);
-      pxRect(ctx, hx - 5 + k.hairLag, hy + 9, 5, 9, hColor);
-      pxRect(ctx, hx + 14, hy + 2, 3, 11, hColor);
-      pxRect(ctx, hx + 4, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 10, hy + 2, 4, 3, hColor);
-    } else if (hStyle === "sidebraid") {
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx - 2, hy + 2, 3, 7, hDark);
-      pxRect(ctx, hx + 2, hy + 2, 11, 2, hColor);
-      drawOutlinedRect(ctx, hx + 13, hy + 2, 5, 19, hColor, outline);
-      pxRect(ctx, hx + 14, hy + 6, 3, 2, hDark);
-      pxRect(ctx, hx + 14, hy + 11, 3, 2, hDark);
-      pxRect(ctx, hx + 14, hy + 17, 3, 2, "#ffd166");
-    } else if (hStyle === "hime") {
-      paintCrown(-3, 6, 2, 1);
-      pxRect(ctx, hx + 1, hy + 2, 14, 3, hColor);
-      pxRect(ctx, hx - 4, hy + 2, 1, 18, outline);
-      pxRect(ctx, hx - 3, hy + 2, 4, 19, hColor);
-      pxRect(ctx, hx + 14, hy + 2, 3, 18, hColor);
-    } else if (hStyle === "emo") {
-      paintCrown(-3, 6, 1, 1);
-      pxRect(ctx, hx - 2, hy + 2, 4, 11, hDark);
-      pxRect(ctx, hx + 2, hy + 2, 10, 6, hColor);
-      pxRect(ctx, hx + 3, hy + 7, 7, 3, hColor);
-      pxRect(ctx, hx + 4, hy + 9, 4, 2, hDark);
-      pxRect(ctx, hx + 5, hy + 4, 4, 2, hLite);
-    } else if (hStyle === "odango") {
-      paintCrown(-2, 5, 1, 1);
-      pxRect(ctx, hx - 2, hy + 2, 3, 6, hDark);
-      pxRect(ctx, hx + 3, hy + 2, 3, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 4, 3, hColor);
-      drawOutlinedRect(ctx, hx - 3, hy - 7, 6, 6, hColor, outline);
-      drawOutlinedRect(ctx, hx + 13, hy - 7, 6, 6, hColor, outline);
-      pxRect(ctx, hx - 1, hy - 5, 2, 2, "#ffd166");
-      pxRect(ctx, hx + 15, hy - 5, 2, 2, "#ffd166");
-    } else if (hStyle === "slick") {
-      paintCrown(-4, 6, 1, 1);
-      pxRect(ctx, hx - 2, hy + 1, 3, 7, hDark);
-      pxRect(ctx, hx + 14, hy - 3, 3, 4, hColor);
-    } else if (hStyle === "messy") {
-      paintCrown(-3, 5, 1, 1);
-      drawOutlinedRect(ctx, hx - 3, hy - 5, 5, 4, hColor, outline);
-      drawOutlinedRect(ctx, hx + 5, hy - 7, 6, 5, hLite, outline);
-      drawOutlinedRect(ctx, hx + 12, hy - 5, 5, 4, hColor, outline);
-      pxRect(ctx, hx, hy - 2, 16, 4, hColor);
-      pxRect(ctx, hx - 2, hy + 2, 3, 8, hDark);
-      pxRect(ctx, hx + 4, hy + 1, 3, 4, hColor);
-      pxRect(ctx, hx + 10, hy + 1, 2, 3, hDark);
-      pxRect(ctx, hx + 14, hy + 2, 3, 8, hColor);
-    } else if (hStyle === "ahoge") {
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx - 2, hy + 1, 4, 7, hDark);
-      pxRect(ctx, hx + 4, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 12, hy + 2, 3, 4, hColor);
-      // Outlined bouncing anime antenna strand
-      pxRect(ctx, hx + 5, hy - 10, 6, 4, outline);
-      pxRect(ctx, hx + 6, hy - 8, 2, 6, hColor);
-      pxRect(ctx, hx + 6, hy - 10, 5, 3, hLite);
-      pxRect(ctx, hx + 10, hy - 8, 2, 2, hColor);
-    } else if (hStyle === "wolfcut") {
-      paintCrown(-3, 5, 2, 1);
-      pxRect(ctx, hx + 1, hy + 2, 13, 3, hColor);
-      pxRect(ctx, hx - 4, hy + 2, 5, 14, hColor);
-      pxRect(ctx, hx - 6 + k.hairLag, hy + 10, 4, 7, hLite);
-      pxRect(ctx, hx + 13, hy + 2, 4, 12, hColor);
-    } else if (hStyle === "drill") {
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx + 2, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 4, 3, hColor);
-      // Tapered coiled twin spiral drills + ribbons
-      drawOutlinedRect(ctx, hx - 6 + k.hairLag, hy, 5, 7, hColor, outline);
-      drawOutlinedRect(ctx, hx - 5 + k.hairLag, hy + 7, 4, 5, hColor, outline);
-      drawOutlinedRect(ctx, hx - 4 + k.hairLag, hy + 12, 3, 4, hDark, outline);
-      drawOutlinedRect(ctx, hx + 15, hy, 5, 7, hColor, outline);
-      drawOutlinedRect(ctx, hx + 15, hy + 7, 4, 5, hColor, outline);
-      drawOutlinedRect(ctx, hx + 16, hy + 12, 3, 4, hDark, outline);
-      pxRect(ctx, hx - 5 + k.hairLag, hy + 4, 3, 1, hDark);
-      pxRect(ctx, hx + 16, hy + 4, 3, 1, hDark);
-      pxRect(ctx, hx - 5 + k.hairLag, hy - 1, 4, 2, "#fb7185");
-      pxRect(ctx, hx + 15, hy - 1, 4, 2, "#fb7185");
-    } else if (hStyle === "halfup") {
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx - 3, hy + 2, 4, 18, hColor);
-      pxRect(ctx, hx + 14, hy + 2, 3, 15, hColor);
-      pxRect(ctx, hx + 3, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 3, 3, hColor);
-      drawOutlinedRect(ctx, hx - 5 + k.hairLag, hy - 3, 6, 5, hColor, outline);
-      pxRect(ctx, hx - 7, hy - 2, 10, 2, "#ffd166"); // golden hairpin
-      pxRect(ctx, hx - 8, hy - 3, 2, 3, "#f43f5e"); // red tassel
-    } else {
-      // Classic short hero hair
-      paintCrown(-3, 5, 1, 1);
-      pxRect(ctx, hx - 2, hy + 1, 3, 7, hDark);
-      pxRect(ctx, hx + 3, hy + 2, 4, 3, hColor);
-      pxRect(ctx, hx + 11, hy + 2, 4, 4, hColor);
-    }
-  }
-
-  function renderHatPixelArt(ctx, hx, hy, hat, hColor, frameIdx) {
-    if (!hat || hat === "none") return;
-    const outline = "#14111d";
-    const bob = Math.sin((frameIdx || 0) * 0.9) * 1.2;
-
-    if (hat === "straw") {
-      pxRect(ctx, hx - 8, hy - 4, 32, 6, outline);
-      pxRect(ctx, hx - 7, hy - 3, 30, 4, "#e9c46a");
-      pxRect(ctx, hx - 5, hy - 2, 26, 1, "#d4a373");
-      drawOutlinedRect(ctx, hx - 1, hy - 10, 18, 7, "#f3d57b", outline);
-      pxRect(ctx, hx + 2, hy - 9, 10, 2, "#fef08a");
-      pxRect(ctx, hx - 1, hy - 5, 18, 2, "#2a9d8f");
-    } else if (hat === "bandana") {
-      drawOutlinedRect(ctx, hx - 1, hy - 2, 18, 4, "#e63946", outline);
-      pxRect(ctx, hx + 2, hy - 1, 10, 1, "#ff758f");
-      pxRect(ctx, hx - 6, hy, 5, 5, "#b91c1c");
-      pxRect(ctx, hx - 8, hy + 3, 4, 4, "#e63946");
-    } else if (hat === "crown") {
-      pxRect(ctx, hx - 1, hy - 1, 18, 2, "#2d6a4f");
-      pxRect(ctx, hx + 1, hy - 4, 4, 4, "#ff4d6d");
-      pxRect(ctx, hx + 6, hy - 4, 4, 4, "#ffd166");
-      pxRect(ctx, hx + 11, hy - 4, 4, 4, "#00f5d4");
-      pxRect(ctx, hx + 7, hy - 3, 2, 2, "#ffffff");
-    } else if (hat === "beret") {
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.ellipse(hx + 7, hy - 3, 13, 6, -0.18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#6d597a";
-      ctx.beginPath();
-      ctx.ellipse(hx + 7, hy - 3, 12, 5, -0.18, 0, Math.PI * 2);
-      ctx.fill();
-      pxRect(ctx, hx + 4, hy - 6, 7, 2, "#9a82ab");
-      pxRect(ctx, hx + 6, hy - 10, 2, 3, "#4a3b59");
-    } else if (hat === "circlet") {
-      drawOutlinedRect(ctx, hx, hy, 16, 3, "#ffd166", outline);
-      pxRect(ctx, hx + 7, hy - 1, 3, 4, "#00f5d4");
-      pxRect(ctx, hx + 8, hy, 1, 2, "#ffffff");
-    } else if (hat === "witch") {
-      drawOutlinedRect(ctx, hx - 6, hy - 2, 28, 4, "#4a154b", outline);
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(hx - 2, hy - 2);
-      ctx.lineTo(hx + 10, hy - 19);
-      ctx.lineTo(hx + 17, hy - 2);
-      ctx.fill();
-      ctx.fillStyle = "#5b1c5d";
-      ctx.beginPath();
-      ctx.moveTo(hx - 1, hy - 2);
-      ctx.lineTo(hx + 10, hy - 18);
-      ctx.lineTo(hx + 16, hy - 2);
-      ctx.fill();
-      pxRect(ctx, hx + 4, hy - 4, 8, 2, "#ffd166");
-    } else if (hat === "knight") {
-      drawOutlinedRect(ctx, hx - 1, hy - 5, 18, 14, "#64748b", outline);
-      pxRect(ctx, hx + 2, hy - 4, 12, 3, "#cbd5e1");
-      pxRect(ctx, hx + 4, hy + 1, 11, 3, "#0f172a");
-      pxRect(ctx, hx + 5, hy - 12, 5, 7, "#ef4444");
-      pxRect(ctx, hx + 3, hy - 11, 2, 4, "#dc2626");
-    } else if (hat === "king") {
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(hx - 1, hy);
-      ctx.lineTo(hx - 1, hy - 10);
-      ctx.lineTo(hx + 4, hy - 5);
-      ctx.lineTo(hx + 8, hy - 12);
-      ctx.lineTo(hx + 12, hy - 5);
-      ctx.lineTo(hx + 17, hy - 10);
-      ctx.lineTo(hx + 17, hy);
-      ctx.fill();
-      ctx.fillStyle = "#ffd166";
-      ctx.beginPath();
-      ctx.moveTo(hx, hy - 1);
-      ctx.lineTo(hx, hy - 9);
-      ctx.lineTo(hx + 4, hy - 4);
-      ctx.lineTo(hx + 8, hy - 11);
-      ctx.lineTo(hx + 12, hy - 4);
-      ctx.lineTo(hx + 16, hy - 9);
-      ctx.lineTo(hx + 16, hy - 1);
-      ctx.fill();
-      pxRect(ctx, hx + 7, hy - 5, 2, 2, "#ef4444");
-      pxRect(ctx, hx + 1, hy - 4, 2, 2, "#10b981");
-      pxRect(ctx, hx + 13, hy - 4, 2, 2, "#10b981");
-    } else if (hat === "cowboy") {
-      drawOutlinedRect(ctx, hx - 6, hy - 2, 28, 3, "#78350f", outline);
-      pxRect(ctx, hx - 6, hy - 5, 3, 4, "#78350f");
-      pxRect(ctx, hx + 19, hy - 5, 3, 4, "#78350f");
-      drawOutlinedRect(ctx, hx, hy - 9, 16, 8, "#92400e", outline);
-      pxRect(ctx, hx, hy - 3, 16, 2, "#3e2723");
-      pxRect(ctx, hx + 7, hy - 3, 3, 2, "#ffd166");
-    } else if (hat === "catears") {
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(hx - 1, hy - 1);
-      ctx.lineTo(hx + 2, hy - 10);
-      ctx.lineTo(hx + 7, hy - 1);
-      ctx.moveTo(hx + 9, hy - 1);
-      ctx.lineTo(hx + 14, hy - 10);
-      ctx.lineTo(hx + 17, hy - 1);
-      ctx.fill();
-      ctx.fillStyle = hColor;
-      ctx.beginPath();
-      ctx.moveTo(hx, hy - 1);
-      ctx.lineTo(hx + 2, hy - 9);
-      ctx.lineTo(hx + 6, hy - 1);
-      ctx.moveTo(hx + 10, hy - 1);
-      ctx.lineTo(hx + 14, hy - 9);
-      ctx.lineTo(hx + 16, hy - 1);
-      ctx.fill();
-      pxRect(ctx, hx + 2, hy - 5, 2, 3, "#ec4899");
-      pxRect(ctx, hx + 12, hy - 5, 2, 3, "#ec4899");
-    } else if (hat === "pirate") {
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(hx - 7, hy);
-      ctx.lineTo(hx + 8, hy - 11);
-      ctx.lineTo(hx + 23, hy);
-      ctx.lineTo(hx + 8, hy - 4);
-      ctx.fill();
-      ctx.fillStyle = "#18181b";
-      ctx.beginPath();
-      ctx.moveTo(hx - 6, hy - 1);
-      ctx.lineTo(hx + 8, hy - 10);
-      ctx.lineTo(hx + 22, hy - 1);
-      ctx.lineTo(hx + 8, hy - 4);
-      ctx.fill();
-      pxRect(ctx, hx + 7, hy - 7, 3, 2, "#ffd166");
-      pxRect(ctx, hx - 2, hy - 3, 18, 1, "#dc2626");
-    } else if (hat === "glasses") {
-      drawOutlinedRect(ctx, hx + 2, hy + 5, 6, 4, "#0f172a", outline);
-      drawOutlinedRect(ctx, hx + 10, hy + 5, 6, 4, "#0f172a", outline);
-      pxRect(ctx, hx + 8, hy + 6, 2, 2, "#0f172a");
-      pxRect(ctx, hx + 3, hy + 5, 2, 2, "#38bdf8");
-      pxRect(ctx, hx + 11, hy + 5, 2, 2, "#38bdf8");
-    } else if (hat === "santa") {
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(hx - 1, hy - 2);
-      ctx.lineTo(hx + 18, hy - 13);
-      ctx.lineTo(hx + 15, hy - 2);
-      ctx.fill();
-      drawOutlinedRect(ctx, hx - 2, hy - 3, 20, 3, "#ffffff", outline);
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(hx + 19, hy - 13, 3, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (hat === "foxmask") {
-      // Kitsune mask worn slightly cocked on top-left of head
-      drawOutlinedRect(ctx, hx - 3, hy - 9, 11, 9, "#f8fafc", outline);
-      pxRect(ctx, hx - 3, hy - 12, 3, 3, "#f8fafc"); // fox ears
-      pxRect(ctx, hx + 5, hy - 12, 3, 3, "#f8fafc");
-      pxRect(ctx, hx - 2, hy - 11, 2, 2, "#ef4444");
-      pxRect(ctx, hx + 6, hy - 11, 2, 2, "#ef4444");
-      pxRect(ctx, hx - 1, hy - 6, 2, 2, "#ef4444"); // mask eyes & markings
-      pxRect(ctx, hx + 4, hy - 6, 2, 2, "#ef4444");
-      pxRect(ctx, hx + 1, hy - 3, 4, 1, "#ef4444");
-    } else if (hat === "halo") {
-      const hyGlow = Math.round(hy - 9 + bob);
-      ctx.save();
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(hx + 8, hyGlow, 9, 3, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(254, 240, 138, 0.45)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(hx + 8, hyGlow, 10, 3.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    } else if (hat === "horns") {
-      drawOutlinedRect(ctx, hx, hy - 8, 4, 7, "#991b1b", outline);
-      drawOutlinedRect(ctx, hx + 12, hy - 8, 4, 7, "#991b1b", outline);
-      pxRect(ctx, hx - 1, hy - 11, 3, 4, "#dc2626");
-      pxRect(ctx, hx + 14, hy - 11, 3, 4, "#dc2626");
-      pxRect(ctx, hx, hy - 10, 1, 2, "#fca5a5");
-      pxRect(ctx, hx + 15, hy - 10, 1, 2, "#fca5a5");
-    } else if (hat === "sprout") {
-      pxRect(ctx, hx + 7, hy - 8, 2, 7, "#15803d");
-      drawOutlinedRect(ctx, hx + 2, hy - 11, 5, 4, "#22c55e", outline);
-      drawOutlinedRect(ctx, hx + 9, hy - 12, 5, 4, "#4ade80", outline);
-      pxRect(ctx, hx + 10, hy - 11, 2, 2, "#bbf7d0");
-    } else if (hat === "headset") {
-      pxRect(ctx, hx - 1, hy - 4, 18, 3, "#1e293b");
-      pxRect(ctx, hx + 2, hy - 4, 12, 1, "#38bdf8");
-      drawOutlinedRect(ctx, hx - 3, hy + 3, 5, 8, "#0f172a", outline);
-      pxRect(ctx, hx - 2, hy + 5, 3, 4, "#06b6d4");
-      pxRect(ctx, hx + 1, hy + 10, 6, 1, "#64748b"); // mic boom
-      pxRect(ctx, hx + 7, hy + 9, 2, 2, "#38bdf8");
-    } else if (hat === "goggles") {
-      pxRect(ctx, hx - 1, hy - 3, 18, 3, "#78350f");
-      drawOutlinedRect(ctx, hx + 3, hy - 6, 5, 5, "#d97706", outline);
-      drawOutlinedRect(ctx, hx + 10, hy - 6, 5, 5, "#d97706", outline);
-      pxRect(ctx, hx + 4, hy - 5, 3, 3, "#38bdf8");
-      pxRect(ctx, hx + 11, hy - 5, 3, 3, "#38bdf8");
-      pxRect(ctx, hx + 4, hy - 5, 1, 1, "#ffffff");
-      pxRect(ctx, hx + 11, hy - 5, 1, 1, "#ffffff");
-    }
-  }
-
-  function renderCostumePixelArt(ctx, cost, k, isHero, frameIdx) {
-    const legA = k.fLegX;
-    const legB = k.bLegX;
-    const by = k.bodyY;
-    const lean = k.lean;
-    const outline = "#14111d";
-
-    if (cost === "banana") {
-      pxRect(ctx, -5 + legB, -6, 3, 4, "#ffeaa7");
-      pxRect(ctx, 2 + legA, -6, 3, 4, "#ffeaa7");
-      drawOutlinedRect(ctx, -6 + legB, -3, 6, 3, "#ffd000", outline);
-      drawOutlinedRect(ctx, 1 + legA, -3, 6, 3, "#ffd000", outline);
-      ctx.fillStyle = outline;
-      ctx.beginPath();
-      ctx.moveTo(lean, -62 + by);
-      ctx.quadraticCurveTo(22 + lean, -30 + by, 15, -1 + by);
-      ctx.quadraticCurveTo(0, 5 + by, -15, -1 + by);
-      ctx.quadraticCurveTo(-22 + lean, -30 + by, lean, -62 + by);
-      ctx.fill();
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.moveTo(lean, -60 + by);
-      ctx.quadraticCurveTo(20 + lean, -30 + by, 14, -2 + by);
-      ctx.quadraticCurveTo(0, 4 + by, -14, -2 + by);
-      ctx.quadraticCurveTo(-20 + lean, -30 + by, lean, -60 + by);
-      ctx.fill();
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(lean, -60 + by);
-      ctx.quadraticCurveTo(8 + lean, -28 + by, 4, -2 + by);
-      ctx.stroke();
-      drawOutlinedRect(ctx, -3 + lean, -65 + by, 6, 5, "#2d6a4f", outline);
-      ctx.fillStyle = "#ffeaa7";
-      ctx.beginPath();
-      ctx.ellipse(2 + lean, -32 + by, 7, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      pxRect(ctx, 0 + lean, -34 + by, 2, 3, "#1e1b18");
-      pxRect(ctx, 5 + lean, -34 + by, 2, 3, "#1e1b18");
-      return;
-    }
-
-    if (cost === "kirito") {
-      // Twin Elucidator + Dark Repulser blades & billowing coat
-      drawOutlinedRect(ctx, -14 + lean, -45 + by, 3, 29, "#27272a", outline);
-      pxRect(ctx, -16 + lean, -39 + by, 7, 2, "#e2e8f0");
-      drawOutlinedRect(ctx, 11 + lean, -45 + by, 3, 29, "#06b6d4", outline);
-      pxRect(ctx, -6 + legB, -10, 4, 8, "#09090b");
-      pxRect(ctx, 2 + legA, -10, 4, 8, "#09090b");
-      drawOutlinedRect(ctx, -6 + legB, -3, 6, 3, "#27272a", outline);
-      drawOutlinedRect(ctx, 2 + legA, -3, 6, 3, "#27272a", outline);
-      drawOutlinedRect(ctx, -10 + lean, -26 + by, 20, 21, "#18181b", outline);
-      pxRect(ctx, -8 + lean, -26 + by, 3, 16, "#e4e4e7");
-      pxRect(ctx, 5 + lean, -26 + by, 3, 16, "#e4e4e7");
-      pxRect(ctx, -7 + lean, -16 + by, 14, 2, "#94a3b8"); // chest strap
-      drawOutlinedRect(ctx, -8 + lean, -42 + by, 16, 15, "#ffeaa7", outline);
-      pxRect(ctx, -9 + lean, -45 + by, 18, 6, "#09090b");
-      pxRect(ctx, -11 + lean, -42 + by, 4, 12, "#09090b");
-      pxRect(ctx, 7 + lean, -42 + by, 4, 12, "#09090b");
-      pxRect(ctx, 0 + lean, -35 + by, 2, 3, "#18181b");
-      pxRect(ctx, 5 + lean, -35 + by, 2, 3, "#18181b");
-      return;
-    }
-
-    if (cost === "naruto") {
-      pxRect(ctx, -6 + legB, -10, 4, 7, "#f97316");
-      pxRect(ctx, 2 + legA, -10, 4, 7, "#f97316");
-      pxRect(ctx, -6 + legB, -3, 5, 3, "#1e40af");
-      pxRect(ctx, 2 + legA, -3, 5, 3, "#1e40af");
-      drawOutlinedRect(ctx, -10 + lean, -26 + by, 20, 16, "#f97316", outline);
-      pxRect(ctx, -10 + lean, -26 + by, 20, 5, "#1e3a8a");
-      pxRect(ctx, -2 + lean, -20 + by, 4, 4, "#dc2626"); // spiral crest
-      drawOutlinedRect(ctx, -8 + lean, -42 + by, 16, 15, "#ffeaa7", outline);
-      pxRect(ctx, -9 + lean, -46 + by, 18, 6, "#facc15");
-      pxRect(ctx, -9 + lean, -41 + by, 18, 4, "#1e3a8a");
-      pxRect(ctx, -4 + lean, -41 + by, 8, 3, "#cbd5e1");
-      pxRect(ctx, -5 + lean, -33 + by, 3, 1, "#b45309"); // whisker marks
-      pxRect(ctx, 1 + lean, -33 + by, 3, 1, "#b45309");
-      pxRect(ctx, 0 + lean, -35 + by, 2, 3, "#0284c7");
-      pxRect(ctx, 5 + lean, -35 + by, 2, 3, "#0284c7");
-      return;
-    }
-
-    if (cost === "luffy") {
-      pxRect(ctx, -6 + legB, -10, 4, 5, "#2563eb");
-      pxRect(ctx, 2 + legA, -10, 4, 5, "#2563eb");
-      pxRect(ctx, -6 + legB, -5, 5, 5, "#ffeaa7");
-      pxRect(ctx, 2 + legA, -5, 5, 5, "#ffeaa7");
-      pxRect(ctx, -9 + lean, -13 + by, 18, 3, "#eab308");
-      drawOutlinedRect(ctx, -10 + lean, -26 + by, 20, 13, "#dc2626", outline);
-      pxRect(ctx, -5 + lean, -26 + by, 10, 13, "#ffeaa7");
-      drawOutlinedRect(ctx, -8 + lean, -42 + by, 16, 15, "#ffeaa7", outline);
-      pxRect(ctx, -9 + lean, -43 + by, 18, 5, "#18181b");
-      drawOutlinedRect(ctx, -15 + lean, -45 + by, 30, 4, "#fde047", outline);
-      drawOutlinedRect(ctx, -9 + lean, -52 + by, 18, 8, "#fde047", outline);
-      pxRect(ctx, -9 + lean, -46 + by, 18, 2, "#dc2626");
-      pxRect(ctx, 0 + lean, -35 + by, 2, 3, "#18181b");
-      pxRect(ctx, 5 + lean, -35 + by, 2, 3, "#18181b");
-      return;
-    }
-
-    if (cost === "goku") {
-      pxRect(ctx, -6 + legB, -10, 5, 9, "#1e3a8a");
-      pxRect(ctx, 2 + legA, -10, 5, 9, "#1e3a8a");
-      drawOutlinedRect(ctx, -10 + lean, -26 + by, 20, 15, "#ea580c", outline);
-      pxRect(ctx, -10 + lean, -14 + by, 20, 3, "#1e3a8a");
-      pxRect(ctx, -5 + lean, -26 + by, 10, 4, "#1e3a8a");
-      drawOutlinedRect(ctx, -8 + lean, -42 + by, 16, 15, "#ffeaa7", outline);
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.moveTo(-12 + lean, -40 + by);
-      ctx.lineTo(-18 + lean, -55 + by);
-      ctx.lineTo(-5 + lean, -47 + by);
-      ctx.lineTo(0 + lean, -60 + by);
-      ctx.lineTo(8 + lean, -61 + by);
-      ctx.lineTo(18 + lean, -54 + by);
-      ctx.lineTo(11 + lean, -40 + by);
-      ctx.fill();
-      pxRect(ctx, 0 + lean, -35 + by, 2, 3, "#06b6d4");
-      pxRect(ctx, 5 + lean, -35 + by, 2, 3, "#06b6d4");
-      return;
-    }
-
-    if (cost === "dino") {
-      pxRect(ctx, -15 + lean, -16 + by, 7, 10, "#15803d"); // spiky tail
-      pxRect(ctx, -14 + lean, -24 + by, 4, 4, "#fde047"); // dorsal plate
-      pxRect(ctx, -7 + legB, -10, 5, 9, "#22c55e");
-      pxRect(ctx, 2 + legA, -10, 5, 9, "#22c55e");
-      drawOutlinedRect(ctx, -11 + lean, -26 + by, 22, 16, "#22c55e", outline);
-      pxRect(ctx, -6 + lean, -24 + by, 12, 12, "#86efac");
-      drawOutlinedRect(ctx, -11 + lean, -47 + by, 22, 21, "#16a34a", outline);
-      pxRect(ctx, -6 + lean, -41 + by, 12, 10, "#ffeaa7");
-      pxRect(ctx, 0 + lean, -37 + by, 2, 3, "#1e1b18");
-      pxRect(ctx, 4 + lean, -37 + by, 2, 3, "#1e1b18");
-      return;
-    }
-
-    if (cost === "druid") {
-      // Forest Arch-Druid: antlers + moss mantle + nature staff glow
-      pxRect(ctx, -6 + legB, -10, 5, 9, "#3f6212");
-      pxRect(ctx, 2 + legA, -10, 5, 9, "#3f6212");
-      drawOutlinedRect(ctx, -11 + lean, -27 + by, 22, 17, "#166534", outline);
-      pxRect(ctx, -9 + lean, -26 + by, 18, 6, "#86efac"); // moss collar
-      pxRect(ctx, -4 + lean, -19 + by, 8, 8, "#78350f"); // bark breastplate
-      drawOutlinedRect(ctx, -9 + lean, -44 + by, 18, 17, "#14532d", outline);
-      pxRect(ctx, -6 + lean, -40 + by, 12, 11, "#1e1b18");
-      pxRect(ctx, -1 + lean, -35 + by, 3, 2, "#fde047"); // glowing forest eyes
-      pxRect(ctx, 5 + lean, -35 + by, 3, 2, "#fde047");
-      // Antlers
-      pxRect(ctx, -10 + lean, -54 + by, 3, 11, "#d6b37d");
-      pxRect(ctx, -14 + lean, -53 + by, 4, 2, "#d6b37d");
-      pxRect(ctx, 7 + lean, -54 + by, 3, 11, "#d6b37d");
-      pxRect(ctx, 10 + lean, -53 + by, 4, 2, "#d6b37d");
-      return;
-    }
-
-    if (cost === "alchemist") {
-      pxRect(ctx, -6 + legB, -10, 4, 9, "#1e293b");
-      pxRect(ctx, 2 + legA, -10, 4, 9, "#1e293b");
-      drawOutlinedRect(ctx, -10 + lean, -26 + by, 20, 17, "#7f1d1d", outline);
-      pxRect(ctx, -9 + lean, -16 + by, 18, 3, "#78350f");
-      pxRect(ctx, -7 + lean, -18 + by, 4, 5, "#22d3ee"); // potion vial
-      pxRect(ctx, 4 + lean, -18 + by, 4, 5, "#a855f7");
-      drawOutlinedRect(ctx, -8 + lean, -42 + by, 16, 15, "#ffeaa7", outline);
-      drawOutlinedRect(ctx, -13 + lean, -45 + by, 26, 4, "#3e2723", outline);
-      drawOutlinedRect(ctx, -8 + lean, -54 + by, 16, 9, "#5d4037", outline);
-      pxRect(ctx, -3 + lean, -48 + by, 4, 4, "#fbbf24"); // goggles on brim
-      pxRect(ctx, 3 + lean, -48 + by, 4, 4, "#fbbf24");
-      pxRect(ctx, -2 + lean, -47 + by, 2, 2, "#38bdf8");
-      pxRect(ctx, 4 + lean, -47 + by, 2, 2, "#38bdf8");
-      pxRect(ctx, 0 + lean, -35 + by, 2, 3, "#18181b");
-      pxRect(ctx, 5 + lean, -35 + by, 2, 3, "#18181b");
-      return;
-    }
-
-    if (cost === "samurai") {
-      pxRect(ctx, -6 + legB, -10, 5, 9, "#1e1b18");
-      pxRect(ctx, 2 + legA, -10, 5, 9, "#1e1b18");
-      drawOutlinedRect(ctx, -11 + lean, -27 + by, 22, 17, "#991b1b", outline);
-      pxRect(ctx, -9 + lean, -25 + by, 18, 3, "#ffd166"); // gold lacings
-      pxRect(ctx, -9 + lean, -20 + by, 18, 3, "#ffd166");
-      pxRect(ctx, -12 + lean, -13 + by, 24, 3, "#1e293b");
-      pxRect(ctx, 8 + lean, -16 + by, 11, 3, "#cbd5e1"); // katana blade at hip
-      drawOutlinedRect(ctx, -9 + lean, -44 + by, 18, 17, "#475569", outline); // kabuto helmet
-      pxRect(ctx, -5 + lean, -39 + by, 11, 9, "#ffeaa7");
-      pxRect(ctx, -2 + lean, -49 + by, 3, 6, "#ffd166"); // kabuto crest horns
-      pxRect(ctx, 7 + lean, -49 + by, 3, 6, "#ffd166");
-      pxRect(ctx, 0 + lean, -36 + by, 2, 3, "#18181b");
-      pxRect(ctx, 5 + lean, -36 + by, 2, 3, "#18181b");
-      return;
-    }
-
-    if (cost === "astronaut") {
-      // Jetpack thruster
-      drawOutlinedRect(ctx, -15 + lean, -26 + by, 5, 13, "#94a3b8", outline);
-      pxRect(ctx, -14 + lean, -13 + by, 3, 3, frameIdx % 2 === 0 ? "#38bdf8" : "#f97316");
-      pxRect(ctx, -7 + legB, -10, 5, 9, "#f8fafc");
-      pxRect(ctx, 2 + legA, -10, 5, 9, "#f8fafc");
-      drawOutlinedRect(ctx, -10 + lean, -27 + by, 20, 17, "#f8fafc", outline);
-      pxRect(ctx, -4 + lean, -24 + by, 9, 6, "#cbd5e1"); // chest life-support module
-      pxRect(ctx, -2 + lean, -22 + by, 2, 2, "#22c55e");
-      pxRect(ctx, 2 + lean, -22 + by, 2, 2, "#ef4444");
-      drawOutlinedRect(ctx, -10 + lean, -46 + by, 20, 19, "#f8fafc", outline);
-      drawOutlinedRect(ctx, -4 + lean, -42 + by, 13, 11, "#f59e0b", outline); // gold reflective visor
-      pxRect(ctx, 1 + lean, -40 + by, 5, 3, "#fef08a");
-      return;
-    }
-
-    if (cost === "reaper") {
-      drawOutlinedRect(ctx, -11 + lean, -27 + by, 22, 24, "#0f172a", outline);
-      pxRect(ctx, -5 + lean, -25 + by, 10, 2, "#e2e8f0"); // skeletal ribs
-      pxRect(ctx, -4 + lean, -21 + by, 8, 2, "#e2e8f0");
-      pxRect(ctx, -3 + lean, -17 + by, 6, 2, "#cbd5e1");
-      drawOutlinedRect(ctx, -10 + lean, -45 + by, 20, 18, "#020617", outline);
-      pxRect(ctx, -5 + lean, -39 + by, 12, 10, "#1e1b4b");
-      pxRect(ctx, -1 + lean, -35 + by, 3, 3, "#c084fc"); // arcane violet eyes
-      pxRect(ctx, 5 + lean, -35 + by, 3, 3, "#c084fc");
-      pxRect(ctx, 0 + lean, -34 + by, 1, 1, "#ffffff");
-      pxRect(ctx, 6 + lean, -34 + by, 1, 1, "#ffffff");
-      return;
-    }
-
-    // CYBER MECHA BOT (REMAKED)
-    pxRect(ctx, -7 + legB, -11, 5, 10, "#1e293b");
-    pxRect(ctx, 2 + legA, -11, 5, 10, "#1e293b");
-    drawOutlinedRect(ctx, -8 + legB, -3, 7, 3, "#3b82f6", outline);
-    drawOutlinedRect(ctx, 1 + legA, -3, 7, 3, "#3b82f6", outline);
-    drawOutlinedRect(ctx, -11 + lean, -27 + by, 22, 16, "#1e293b", outline);
-    pxRect(ctx, -9 + lean, -25 + by, 18, 12, "#2563eb");
-    pxRect(ctx, -2 + lean, -23 + by, 6, 6, "#06b6d4"); // glowing core reactor
-    pxRect(ctx, -1 + lean, -22 + by, 4, 4, "#ffffff");
-    drawOutlinedRect(ctx, -9 + lean, -45 + by, 18, 17, "#1e293b", outline);
-    pxRect(ctx, -6 + lean, -39 + by, 14, 5, "#06b6d4");
-    pxRect(ctx, -4 + lean, -38 + by, 10, 1, "#ffffff");
   }
 
   // The leaderboard shares the dressing-room renderer, without creating an
@@ -1520,36 +796,8 @@
     const buf = createOffscreenBuffer(64, 80, true);
     if (!buf) return null;
     const ctx = buf.ctx;
-    const sit = action === "sit", climb = action === "climb";
-    const pose = sit ? "idle" : action;
-    const dress = climb || sit ? { ...custom, tool: "none" } : custom;
-    renderAnimePixelCharacter(ctx, 32, sit ? 80 : 72, appearance.gender, pose, frame, true, dress);
-    const pants = custom.pantsColor || "#1a252c";
-    if (sit) {
-      const sleeve = custom.shirtColor || "#2a5298";
-      const skin = custom.skinColor || "#ffeaa7";
-      // Hips down, knees out and boot soles resting on the ground.
-      ctx.clearRect(0, 69, 64, 11);
-      drawOutlinedRect(ctx, 25, 66, 15, 5, shadeColor(pants, 20));
-      drawOutlinedRect(ctx, 36, 63, 7, 8, pants);
-      drawOutlinedRect(ctx, 41, 66, 6, 5, "#975b30");
-      pxRect(ctx, 45, 67, 2, 4, "#422719");
-      drawOutlinedRect(ctx, 26, 61, 5, 6, sleeve);
-      pxRect(ctx, 29, 65, 5, 3, skin);
-    }
-    if (climb) {
-      // Alternating grips and knees, following the same 8-step contact cycle.
-      const reach = Math.round(5 * Math.sin(frame * Math.PI / 4));
-      ctx.clearRect(0, 62, 64, 18);
-      for (const side of [-1, 1]) {
-        const rise = side * reach;
-        const x = side === 1 ? 29 : 35;
-        const color = side === 1 ? pants : shadeColor(pants, 23);
-        drawOutlinedRect(ctx, x, 59, 10, 5, color);
-        drawOutlinedRect(ctx, x + 6, 61, 5, 6 + rise, color);
-        drawOutlinedRect(ctx, x + 6, 66 + rise, 8, 4, "#90502d");
-      }
-    }
+    const sit = action === "sit";
+    renderAnimePixelCharacter(ctx, 32, sit ? 80 : 72, appearance.gender, action, frame, true, custom);
     global.HFquantizeAndOutlineBuffer(buf);
     setBoundedCache(portraitFrames, key, buf.canvas, 180);
     return buf.canvas;
@@ -1775,13 +1023,41 @@
   };
 
   // 2. CACHED CHARACTER RENDERER ENTRY POINT
+  // Stable silhouettes for the named villagers, shared across visits and saves.
+  const villagers = new Map();
+  const chapterOne = ["vendetta","watchman","villager","sister_beatrice","ratkin",
+    "captured_witch","priestess","hermit","paladin","moon_witch"];
+  const hatsByIsland = [
+    ["rice","knight","straw","circlet","catears","witch","halo","cowboy","king","firefly"],
+    ["sprout","crown","mushroom","lotus_pin","straw","rice","bandana","beret","goggles","firefly"],
+    ["cowboy","straw","bandana","goggles","beret","pirate","santa","knight","circlet","crown"],
+    ["goggles","mushroom","headset","beret","foxmask","straw","witch","lotus_pin","pirate","king"]
+  ];
+  const villageLooks = ["plaid","armor","overalls","haori","vest","poncho","tunic","hoodie","royal","labcoat"];
+  const villageHair = ["sidebraid","undercut","plaits","halfup","spiky","wavy","lotus","messy","slick","long"];
+  const fabrics = ["#458a87","#6486bc","#ef8654","#9976b2","#ac583f","#514489","#e6b350","#637450","#aa3958","#b2d6ea"];
+  for (const [island,hats] of hatsByIsland.entries()) {
+    hats.forEach((hat,i)=>{
+      const id=island===0?chapterOne[i]:"ch"+(island+1)+"_npc_"+(i+1);
+      const seed=hashSeed(id);
+      villagers.set(id,{hat, hairStyle:villageHair[(i+island*3)%10],
+        hairColor:["#a33e48","#3c2945","#ebb663","#555075","#c9e1d5"][seed%5],
+        skinColor:["#ffdea3","#e8ac78","#bc774c","#f8cb9b"][(seed>>>4)%4],
+        shirt:villageLooks[(i+island)%10],shirtColor:fabrics[(i+island*3)%10],
+        pants:["cargo","greaves","overall_skirt","hakama","jeans"][(i+island)%5],
+        pantsColor:["#353653","#293745","#512e36","#30485c"][island],
+        backItem:["none","none","seed_basket","bloom_pack","backpack"][i%5],
+        tool:npcTools[seed%npcTools.length]});
+    });
+  }
+
   proto.drawProceduralSprite = function (ctx, x, y, width, height, gender, state, frameCount, facingRight, isHero = false, customOptions = null, npc = null) {
     this._initGraphicsUpgradeCaches();
-    const isF = Boolean(gender && typeof gender === "string" && gender.includes("f"));
+    const isF = Boolean(gender && typeof gender === "string" && (gender === "f" || gender.endsWith("_f") || gender === "female"));
     // Identity, not position, determines equipment and the idle animation offset.
     const seed = isHero ? 0 : hashSeed(npc?.id || npc?.name || gender);
     const fallbackTool = isHero ? "none" : npcTools[seed % npcTools.length];
-    let custom = customOptions || (isHero && this.player && this.player.custom ? this.player.custom : {
+    let custom = customOptions || (!isHero && villagers.get(npc?.id)) || (isHero && this.player && this.player.custom ? this.player.custom : {
       hat: "none",
       hairStyle: isF ? "long" : "short",
       hairColor: isF ? "#d63031" : "#e17055",
@@ -1903,62 +1179,14 @@
     const ctx = this.ctx;
     const w = 960, h = 540;
 
-    // Warm Greenhouse Night Atelier backdrop
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#0b1a16");
-    grad.addColorStop(0.55, "#122b23");
-    grad.addColorStop(1, "#1e1a16");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Greenhouse arched iron mullions
-    ctx.strokeStyle = "rgba(167, 243, 208, 0.14)";
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 6; i++) {
-      const gx = i * 180 + 40;
-      ctx.beginPath();
-      ctx.moveTo(gx, 390);
-      ctx.lineTo(gx, 95);
-      ctx.quadraticCurveTo(gx + 90, 20, gx + 180, 95);
-      ctx.lineTo(gx + 180, 390);
-      ctx.stroke();
-    }
-
-    // Timber Deck Floor
-    ctx.fillStyle = "#2b1b10";
-    ctx.fillRect(0, 390, w, 150);
-    ctx.fillStyle = "#452c1b";
-    for (let i = 0; i < 6; i++) {
-      ctx.fillRect(0, 405 + i * 22, w, 2);
-    }
-    ctx.fillStyle = "#d49b28";
-    ctx.fillRect(0, 388, w, 3);
-
-    const spotX = cs.targetX + 16;
-    const spotY = 388;
-
+    if (this.drawStudioLandscape) this.drawStudioLandscape();
+    else pxRect(ctx,0,0,w,h,"#142035");
+    const spotX = 226, spotY = 388;
+    const zoom = 3;
     ctx.save();
     ctx.translate(spotX, spotY);
-    ctx.scale(2.3, 2.3);
-    ctx.translate(-spotX, -spotY);
-
-    const spotGrad = ctx.createRadialGradient(spotX, spotY, 8, spotX, spotY, 150);
-    spotGrad.addColorStop(0, "rgba(255, 223, 109, 0.34)");
-    spotGrad.addColorStop(0.55, "rgba(82, 183, 136, 0.14)");
-    spotGrad.addColorStop(1, "rgba(255, 223, 109, 0)");
-    ctx.fillStyle = spotGrad;
-    ctx.beginPath();
-    ctx.ellipse(spotX, spotY, 145, 42, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ornate woven rug stage
-    ctx.fillStyle = "#1b4332";
-    ctx.beginPath();
-    ctx.ellipse(spotX, spotY, 68, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffd166";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    ctx.scale(zoom, zoom);
+    ctx.translate(-cs.targetX-16, -spotY);
 
     // Support manual pose preview ("auto" | "idle" | "walk" | "run" | "jump")
     const previewCycle = cs.frameCount % 280;
@@ -1988,27 +1216,25 @@
     );
 
     if (cs.stage === "CUSTOMIZING") {
+      ctx.restore();
+      ctx.save();
       const nameStr = this.player.name || "ผู้กล้า";
-      ctx.font = "bold 11px 'Prompt', sans-serif";
-      const tw = Math.max(54, ctx.measureText(nameStr).width);
-      pxRect(ctx, spotX - tw / 2 - 8, cs.heroY - 22 + jumpBounce, tw + 16, 17, "rgba(10, 22, 18, 0.9)");
-      ctx.strokeStyle = "#ffd166";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(spotX - tw / 2 - 8, cs.heroY - 22 + jumpBounce, tw + 16, 17);
-      ctx.fillStyle = "#ffd166";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(nameStr, spotX, cs.heroY - 13 + jumpBounce);
-
-      // Compact stage pose pill below rug
-      const costTag = this.player.custom && this.player.custom.costume && this.player.custom.costume !== "none"
-        ? `COSTUME: ${this.player.custom.costume.toUpperCase()}`
-        : `POSE: ${previewState.toUpperCase()}`;
-      ctx.font = "bold 8px monospace";
-      const cw = Math.max(66, ctx.measureText(costTag).width + 12);
-      pxRect(ctx, spotX - cw / 2, spotY + 18, cw, 13, "rgba(9, 20, 17, 0.88)");
-      ctx.fillStyle = "#a7f3d0";
-      ctx.fillText(costTag, spotX, spotY + 24.5);
+      const tagY=96;
+      ctx.font = "bold 21px 'Prompt', sans-serif";
+      const tw=Math.min(316,Math.max(110,ctx.measureText(nameStr).width+38));
+      pxRect(ctx,spotX-tw/2-2,tagY-2,tw+4,43,"#f2ba70");
+      pxRect(ctx,spotX-tw/2,tagY,tw,39,"#1b1932");
+      ctx.fillStyle="#fff0c6";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(nameStr,spotX,tagY+21,tw-16);
+      const set=Object.hasOwn(regalia,this.player.custom?.costume) && regalia[this.player.custom.costume];
+      const poseLabel=({walk:"เดิน",idle:"ยืน",jump:"กระโดด",run:"วิ่ง"})[previewState];
+      const caption=set ? set[0] : "ท่าตัวอย่าง · "+poseLabel;
+      ctx.font="bold 16px 'Prompt', sans-serif";
+      const width=ctx.measureText(caption).width+40;
+      pxRect(ctx,spotX-width/2,435,width,32,"#161c32");
+      ctx.fillStyle="#99edc8";
+      ctx.fillText(caption,spotX,452);
     }
     ctx.restore();
 
@@ -2531,9 +1757,34 @@
     if (typeof this.syncCustomizationUI === "function") this.syncCustomizationUI();
   };
 
+  // Thumbnails share the actual sprite renderer. Only the active tab needs
+  // previews, and each canvas is stamped once for the lifetime of the menu.
+  function previewRack(tab) {
+    const pane = document.getElementById("pane-custom-" + tab);
+    if (!pane?.querySelectorAll) return;
+    for (const button of pane.querySelectorAll(".custom-opt-btn")) {
+      const canvas = button.querySelector("canvas");
+      if (!canvas || canvas.dataset.ready) continue;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) continue;
+      const key = Object.keys(button.dataset)[0];
+      const field = ({hair:"hairStyle",back:"backItem"})[key] || key;
+      const custom = { backItem:"none", shirtColor:"#3f9797", hairColor:"#ad5c40", pantsColor:"#43558a",
+        [field]:button.dataset[key] };
+      const frame = global.HFCharacterFrame({ gender:"farmer_f", custom });
+      if (!frame) continue;
+      const [x,y,size] = ({hat:[13,6,40],hair:[12,9,42],shirt:[12,30,40],
+        pants:[14,42,36],back:[0,19,56],tool:[0,23,52]})[key] || [0,8,64];
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(frame,x,y,size,size,0,0,48,48);
+      canvas.dataset.ready = "1";
+    }
+  }
+
   proto.initCustomizationEvents = function () {
     if (this._v240CustomBound || typeof document === "undefined") return;
     this._v240CustomBound = true;
+    previewRack("head");
 
     const ensureCustom = () => {
       if (!this.player) this.player = {};
@@ -2569,6 +1820,7 @@
       btn.addEventListener("click", () => {
         playSfx("blip");
         const tab = btn.dataset.tab;
+        previewRack(tab);
         document.querySelectorAll(".custom-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
         panes.forEach((p) => {
           const el = document.getElementById("pane-custom-" + p);
@@ -2660,16 +1912,16 @@
 
   proto.randomizeCustomization = function () {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const hats = ["none", "straw", "bandana", "crown", "beret", "circlet", "witch", "knight", "king", "cowboy", "catears", "pirate", "glasses", "santa", "foxmask", "halo", "horns", "sprout", "headset", "goggles"];
-    const hairs = ["short", "long", "spiky", "ponytail", "bob", "bun", "twintail", "afro", "undercut", "wavy", "mohawk", "sidebraid", "hime", "buzz", "bald", "emo", "ultra", "odango", "slick", "messy", "ahoge", "wolfcut", "drill", "halfup"];
+    const hats = ["none", "straw", "bandana", "crown", "beret", "circlet", "witch", "knight", "king", "cowboy", "catears", "pirate", "glasses", "santa", "foxmask", "halo", "horns", "sprout", "headset", "goggles", "rice", "mushroom", "lotus_pin", "firefly"];
+    const hairs = ["short", "long", "spiky", "ponytail", "bob", "bun", "twintail", "afro", "undercut", "wavy", "mohawk", "sidebraid", "hime", "buzz", "bald", "emo", "ultra", "odango", "slick", "messy", "ahoge", "wolfcut", "drill", "halfup", "plaits", "lotus", "braidcrown", "curls"];
     const hairColors = ["#e17055", "#2d3436", "#ffd166", "#ff4d6d", "#00f5d4", "#9d4edd", "#ff758f", "#52b788", "#f8f9fa", "#2563eb"];
     const skinColors = ["#ffeaa7", "#ffdfba", "#e0a96d", "#b87333", "#6b4226", "#d0e1fd", "#86efac", "#fca5a5"];
     const shirts = ["overalls", "plaid", "tunic", "armor", "vest", "hoodie", "haori", "labcoat", "royal", "poncho"];
     const shirtColors = ["#2a5298", "#2d6a4f", "#d90429", "#6b21a8", "#e85d04", "#212529", "#f8f9fa"];
     const pantsList = ["jeans", "shorts", "cargo", "skirt", "hakama", "greaves", "overall_skirt", "joggers"];
     const pantsColors = ["#1a252c", "#0f172a", "#8b5a2b", "#386641", "#e2e8f0", "#780000"];
-    const backs = ["hero_cape", "none", "wings_angel", "wings_fairy", "wings_demon", "backpack", "seed_basket", "katana_back"];
-    const tools = ["none", "watering_can", "golden_hoe", "magic_staff", "harvest_scythe", "magnifying", "sunflower_wand", "spirit_lantern"];
+    const backs = ["hero_cape", "none", "wings_angel", "wings_fairy", "wings_demon", "backpack", "seed_basket", "katana_back", "bloom_pack"];
+    const tools = ["none", "watering_can", "golden_hoe", "magic_staff", "harvest_scythe", "magnifying", "sunflower_wand", "spirit_lantern", "berry_light"];
     const costumes = ["banana", "kirito", "naruto", "luffy", "goku", "dino", "cyber", "druid", "alchemist", "samurai", "astronaut", "reaper"];
 
     if (!this.player) this.player = {};
@@ -2704,7 +1956,9 @@
       const grid = document.getElementById(gridId);
       if (!grid) return;
       grid.querySelectorAll(".custom-opt-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset[datasetKey] === activeVal);
+        const chosen = btn.dataset[datasetKey] === activeVal;
+        btn.classList.toggle("active", chosen);
+        btn.setAttribute("aria-pressed", String(chosen));
       });
     };
 

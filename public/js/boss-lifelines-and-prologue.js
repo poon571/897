@@ -840,6 +840,7 @@
      * 4. CHAPTER 3 & CHAPTER 4 BOSS BATTLES + CONFRONTATIONS
      * ------------------------------------------------------------------ */
     function initBossHud(engine, chapter, titleText, questions) {
+      if(chapter===4)engine.prepareHomecoming?.();
       engine.gameState = "BOSS_QUIZ";
       engine.currentQuestionIdx = 0;
       engine.bossHp = 100;
@@ -1194,6 +1195,7 @@
       const list = Array.isArray(turns) ? turns.slice() : [];
       const next = (idx) => {
         if (idx >= list.length) {
+          this._endStoryTurns = null;
           this.onDialogueEnd = null;
           if (typeof onComplete === "function") onComplete();
           return;
@@ -1206,54 +1208,108 @@
           next(idx + 1);
         }
       };
+      this._endStoryTurns = () => next(list.length);
       next(0);
     };
 
-    proto._showChapterTitleBanner = function (chapterNum, onDone) {
-      const meta = PROLOGUE_META[chapterNum] || PROLOGUE_META[1];
-      if (typeof document === "undefined") {
-        if (typeof onDone === "function") onDone();
-        return;
+    // Both the journal and the live chapters use the same letterbox and cast.
+    proto.syncStoryFrame = function () {
+      const ps=this._prologueState;
+      const classic=this.cutsceneDirector?.status==="playing";
+      const scene=classic || this.gameState==="PROLOGUE_CUTSCENE" ||
+        (this.gameState==="DIALOGUE" && (ps?.active || this._storyBoss)) ||
+        this.gameState==="CUTSCENE";
+      const ch=ps?.active ? ps.chapter : this.WORLD_MAP?.[this.currentRoomId]?.chapter || 1;
+      const live=scene && !classic;
+      const key=scene ? [ch,this.gameState,classic,ps?.phase].join("|") : "";
+      if(this._storyFrame===key)return;
+      this._storyFrame=key;
+      const ui=document.getElementById("ui-layer");
+      ui?.classList.toggle("hf-story-frame",!!scene);
+      const bar=document.getElementById("hf-story-bar");
+      bar?.classList.toggle("hidden",!live);
+      if(!live)return;
+      const heading=document.getElementById("hf-story-tag");
+      const chapter=PROLOGUE_META[ch] || PROLOGUE_META[1];
+      const name=chapter.titleMain.split(" : ").at(-1);
+      const beat=ps?.active && ["wakeup_zoom","monologue"].includes(ps.phase) ? "รุ่งเช้า" :
+        ps?.phase==="boss_skill" && ps.active ? "คำสาป" : name;
+      if(heading)heading.textContent="0"+ch+"   /   "+beat;
+      const skip=document.getElementById("hf-story-skip");
+      if(skip){
+        skip.hidden=!this._endStoryTurns && this.gameState==="CUTSCENE";
+        skip.onclick=()=>this.skipChapterShot();
       }
-      const badgeEl = document.getElementById("chapter-transition-badge");
-      if (badgeEl) badgeEl.innerText = meta.titleBadge;
-      const titleEl = document.getElementById("chapter-transition-title");
-      if (titleEl) titleEl.innerText = meta.titleMain;
-      const subEl = document.getElementById("chapter-transition-subtitle");
-      if (subEl) subEl.innerText = meta.titleSub;
-      const descEl = document.getElementById("chapter-transition-desc");
-      if (descEl) descEl.innerText = meta.titleDesc;
+    };
 
-      const overlay = document.getElementById("chapter-transition-overlay");
-      if (!overlay) {
-        if (typeof onDone === "function") onDone();
-        return;
+    proto.skipChapterShot = function () {
+      if(this.gameState==="CHAPTER_TRANSITION" && this._endChapterTitle) {
+        this._endChapterTitle();return true;
       }
-      this.gameState = "CHAPTER_TRANSITION";
-      overlay.classList.remove("hidden", "fade-in", "show-title");
+      const ps=this._prologueState;
+      if(this.gameState==="PROLOGUE_CUTSCENE" && ps?.active){
+        if(ps.phase==="enter"){
+          ps.fadeAlpha=0;this.cameraX=PROLOGUE_META[ps.chapter].camX;
+          if(this.player)this.player.x=ps.targetWalkX;
+          this._launchPrologueChallengeDialogueAndQuiz();
+        }else if(ps.phase==="boss_skill"){
+          this._beginPrologueWakeupZoom(ps.chapter);
+          this._prologueState.zoomTick=115;
+          this._prologueState.fadeAlpha=0;
+          this._finishPrologueWakeupMonologue();
+        }else if(ps.phase==="wakeup_zoom"){
+          ps.fadeAlpha=0;this._finishPrologueWakeupMonologue();
+        }
+        return true;
+      }
+      if(this.gameState!=="DIALOGUE" || this.cutsceneDirector?.status==="playing" ||
+         !(ps?.active || this._storyBoss))return false;
+      if(this._dialogueTypeState)this._dialogueTypeState.finished=true;
+      if(this._endStoryTurns){
+        this.dialogueLines=[]; this.dialogueIndex=0;
+        document.getElementById("dialogue-box")?.classList.add("hidden");
+        this._endStoryTurns();
+      }else{
+        this.dialogueIndex=Math.max(0,(this.dialogueLines?.length||1)-1);
+        this.closeDialogue();
+      }
+      return true;
+    };
+
+    proto._showChapterTitleBanner = function(chapterNum,onDone) {
+      const meta=PROLOGUE_META[chapterNum] || PROLOGUE_META[1];
+      const overlay=typeof document!=="undefined" && document.getElementById("chapter-transition-overlay");
+      if(!overlay){onDone?.();return;}
+      this._endChapterTitle?.(true);
+      const caption=(id,value)=>{const el=document.getElementById("chapter-transition-"+id);if(el)el.textContent=value;};
+      caption("badge",meta.titleBadge);caption("title",meta.titleMain.split(" : ").at(-1));
+      caption("subtitle",meta.titleSub.replace(/^[^ก-๙]*/,"").split(" (")[0]);caption("desc",meta.titleDesc);
+      this.paintChapterTitle?.(chapterNum);
+      this.gameState="CHAPTER_TRANSITION";
+      overlay.classList.remove("hidden","fade-in","show-title");
       void overlay.offsetWidth;
       overlay.classList.add("fade-in");
-      if (typeof setTimeout === "function") {
-        setTimeout(() => {
-          overlay.classList.add("show-title");
-          if (this.sound && typeof this.sound.playCorrect === "function") this.sound.playCorrect();
-        }, 420);
-        setTimeout(() => {
-          overlay.classList.remove("show-title", "fade-in");
-          setTimeout(() => {
-            overlay.classList.add("hidden");
-            if (typeof onDone === "function") onDone();
-          }, 550);
-        }, 2900);
-      } else {
-        overlay.classList.add("hidden");
-        if (typeof onDone === "function") onDone();
-      }
+      const skip=document.getElementById("hf-title-skip");
+      const reveal=setTimeout(()=>{overlay.classList.add("show-title");this.sound?.playCorrect?.();},200);
+      const timer=setTimeout(()=>finish(),3400);
+      const finish=(cancel=false)=>{
+        if(this._endChapterTitle!==finish)return;
+        this._endChapterTitle=null;
+        clearTimeout(reveal);clearTimeout(timer);
+        if(skip)skip.onclick=null;
+        overlay.classList.remove("show-title","fade-in");overlay.classList.add("hidden");
+        if(!cancel)onDone?.();
+      };
+      this._endChapterTitle=finish;
+      if(skip)skip.onclick=()=>finish();
     };
 
     proto.startChapterProloguePreTest = function (chapterNum) {
       const ch = Number(chapterNum) || 1;
       const meta = PROLOGUE_META[ch] || PROLOGUE_META[1];
+      this._endChapterTitle?.(true);
+      this._endStoryTurns=null;
+      if(ch===4)this.prepareHomecoming?.();
       if (typeof this.cancelActiveCutscene === "function") this.cancelActiveCutscene();
       this.clearHeldInputs();
       this.isSubmittingQuizAnswer = false;
@@ -1283,6 +1339,7 @@
         skillTimer: 0,
         skillMax: 130,
         zoomTick: 0,
+        entryTick: 0,
         targetWalkX: meta.confrontX
       };
       this._cameraZoom = 1;
@@ -1351,7 +1408,7 @@
       ps.darkRoom = false;
       ps.fadeAlpha = 1;
       ps.zoomTick = 0;
-      this._cameraZoom = 1.85;
+      this._cameraZoom = global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? 1 : 1.85;
       this.bossCastTimer = 0;
       this.screenShake = 0;
 
@@ -1526,8 +1583,9 @@
                 if (el && el.classList) el.classList.add("hidden");
               });
             }
-            if (typeof this.showEndCredits === "function") this.showEndCredits(score, scoreSaved);
-            else this.gameState = "PLAYING";
+            const credits=()=>{if (this.showEndCredits)this.showEndCredits(score,scoreSaved);else this.gameState="PLAYING";};
+            if(this.startIslandRestoration)this.startIslandRestoration(4,credits);
+            else credits();
           }
         }
       );
@@ -1580,12 +1638,13 @@
           const bossIcon = ch === 3 ? "🌪️" : "👹";
           const winLines = ch === 3
             ? [
-                `เปรี้ยงงง...! ตอบถูกถึง ${score}/10 ข้อ (เกรด ${grade}) เชียวรึ?! เจ้าอ่านทั้ง 3 ฤดูกาลและการจัดการน้ำได้ขาดสะบั้น!`,
-                "พายุวิปริตสลายลงแล้ว... ประตูมิติสู่ 'บทที่ 4 : เกาะแห่งศัตรูพืช (เกาะสุดท้าย)' เปิดออกแล้ว!"
+                `เจ้าตอบถูก ${score}/10 ข้อ ได้เกรด ${grade} แม้แต่พายุของข้าก็พรากน้ำที่เจ้ากักไว้ไปไม่ได้`,
+                "ฟังสิ ระฆังหอคอยดังอีกครั้งแล้ว ทางไปเกาะศัตรูพืชเปิดอยู่… ไปเถอะ"
               ]
             : [
-                `อ๊ากกกก!! ตอบถูกถึง ${score}/10 ข้อ (เกรด ${grade})!! ภูมิปัญญาการจัดการศัตรูพืช IPM ของเจ้าทำลายความไม่รู้จนสิ้นซาก!`,
-                "หมู่เกาะเกษตรกรรมทั้ง 4 เกาะได้รับการปลดปล่อยและฟื้นคืนความอุดมสมบูรณ์ชั่วนิรันดร์แล้ว!!"
+                `ตอบถูก ${score}/10 ข้อ ได้เกรด ${grade}… เจ้ามองเห็นแม้แต่แมลงตัวเล็ก ๆ ที่คอยช่วยสวนไว้`,
+                "ข้าเคยคิดว่าเมื่อเสียงพายุเงียบลง ที่นี่จะไม่เหลือใคร",
+                "แต่เจ้าลองฟังดูสิ… นั่นเสียงคนกำลังเรียกกันกลับบ้าน"
               ];
           if (typeof this.openDialogue === "function") {
             this.openDialogue(bossName, winLines, bossIcon);
@@ -1637,6 +1696,15 @@
         this.startChapterProloguePreTest(ch);
         return;
       }
+      if(this.gameState==="CHAPTER_TRANSITION")return;
+      if (stage1Map[ch] && document.getElementById("chapter-transition-overlay")) {
+        document.getElementById("modal-story-journal")?.classList.add("hidden");
+        document.getElementById("game-over-overlay")?.classList.add("hidden");
+        this._showChapterTitleBanner(ch,()=>{
+          this.gameState="PLAYING";this.loadRoom(targetStageId||stage1Map[ch],80);this.saveCurrentSlot?.();
+        });
+        return;
+      }
       return typeof origStartChapterTransition === "function" ? origStartChapterTransition.apply(this, arguments) : undefined;
     };
 
@@ -1660,7 +1728,11 @@
       if (this.keys) Object.keys(this.keys).forEach((k) => { this.keys[k] = false; });
 
       if (ps.phase === "enter") {
-        ps.fadeAlpha = Math.max(0, ps.fadeAlpha - 0.025);
+        const reduced=global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        const t=Math.min(1,++ps.entryTick/95);
+        this.cameraX=meta.camX-(reduced?0:Math.round(155*(1-t)**3));
+        ps.fadeAlpha = reduced?0:Math.max(0,1-ps.entryTick/31);
+        if(this.player && reduced)this.player.x=ps.targetWalkX;
         if (this.player) {
           if (this.player.x < ps.targetWalkX) {
             this.player.state = "walk";
@@ -1670,7 +1742,7 @@
           } else {
             this.player.state = "idle";
           }
-          if (ps.fadeAlpha <= 0 && this.player.x >= ps.targetWalkX) {
+          if ((reduced || t===1) && ps.fadeAlpha <= 0 && this.player.x >= ps.targetWalkX) {
             this._launchPrologueChallengeDialogueAndQuiz();
           }
         }
@@ -1680,7 +1752,7 @@
       if (ps.phase === "boss_skill") {
         ps.skillTimer = Math.max(0, ps.skillTimer - 1);
         this.bossCastTimer = Math.max(2, ps.skillTimer);
-        this.screenShake = ps.skillTimer > 35 ? 14 : 6;
+        this.screenShake = global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? 0 : ps.skillTimer > 35 ? 4 : 1;
         if (this.player) {
           if (ps.skillTimer === 85) {
             this.player.x = Math.max(80, this.player.x - 42);
@@ -1705,12 +1777,12 @@
         ps.zoomTick = (ps.zoomTick || 0) + 1;
         if (ps.zoomTick <= 45) {
           ps.fadeAlpha = Math.max(0, 1 - ps.zoomTick / 45);
-          this._cameraZoom = 1.85;
+          this._cameraZoom = global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? 1 : 1.85;
         } else {
           ps.fadeAlpha = 0;
           const zoomProgress = Math.min(1, (ps.zoomTick - 45) / 70);
           const eased = 1 - Math.pow(1 - zoomProgress, 3);
-          this._cameraZoom = 1.85 - 0.85 * eased;
+          this._cameraZoom = global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? 1 : 1.85 - 0.85 * eased;
           if (zoomProgress >= 1) {
             this._cameraZoom = 1;
             this._finishPrologueWakeupMonologue();
@@ -1914,8 +1986,20 @@
     proto.draw = function () {
       const ctx = this.ctx;
       const ps = this._prologueState;
+      this.syncStoryFrame();
       const cam = this._getEffectiveCameraTransform();
       this._lastCamTransform = cam;
+      // Raise the playing field while the dialogue occupies the bottom third.
+      const talking = this.gameState === "DIALOGUE" && this._storyFrame;
+      const steady = global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const aim=talking ? 72 : 0;
+      this._storyLift=(!this._storyFrame||steady) ? aim :
+        (this._storyLift||0)+(aim-(this._storyLift||0))*.18;
+      const lift=Math.round(this._storyLift);
+      if(ctx && lift){
+        ctx.save();ctx.fillStyle="#0c1226";ctx.fillRect(0,540-lift,960,lift);
+        ctx.translate(0,-lift);
+      }
 
       if (ctx && cam.active && this.player) {
         ctx.clearRect(0, 0, 960, 540);
@@ -1931,11 +2015,12 @@
       }
 
       if (!ctx) return;
+      if(lift)ctx.restore();
 
       // Dark atmospheric tint inside Prologue Challenge Boss Room
       if (ps && ps.active && ps.darkRoom && ps.phase !== "wakeup_zoom") {
         ctx.save();
-        ctx.fillStyle = "rgba(3, 5, 14, 0.42)";
+        ctx.fillStyle = "rgba(3, 5, 14, 0.19)";
         ctx.fillRect(0, 0, 960, 540);
         ctx.restore();
       }
@@ -1947,22 +2032,36 @@
         const hx = this.player ? this.player.x - (this.cameraX || 0) + 16 : 260;
         const hy = this.player ? this.player.y + 24 : 400;
         ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = meta.skillColor;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(hx, hy, 18 + p * 180, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = meta.skillAccent;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(hx, hy, 8 + p * 120, 0, Math.PI * 2);
-        ctx.stroke();
-        // Dramatic vertical energy pillars hitting the hero
-        for (let k = -2; k <= 2; k++) {
-          ctx.fillStyle = k % 2 === 0 ? meta.skillColor : meta.skillAccent;
-          ctx.globalAlpha = Math.max(0, 0.55 - p * 0.4);
-          ctx.fillRect(hx + k * 28 - 4, 0, 8, 540);
+        const calm=global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        const hue=meta.skillAccent;
+        const square=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);};
+        const source=this.entities?.find(n=>n.id===meta.bossEntity.id) || meta.bossEntity;
+        const bx=source.x-this.cameraX+source.width/2, by=source.y+source.height*.48;
+        const reach=calm?1:Math.min(1,p*3);
+        for(let i=0;i<60;i++){
+          const u=i/59, angle=u*Math.PI*5+(calm?0:p*15);
+          const x=bx+(hx-bx)*u*reach;
+          const y=by+(hy-by)*u*reach-100*Math.sin(u*reach*Math.PI);
+          const r=15+u*14;
+          if(ps.chapter===1){
+            if(i%5===0){
+              square(x,y,13,16,hue);square(x+2,y+2,9,12,"#ffe0a8");
+              square(x+4,y+5,5,2,meta.skillColor);square(x+4,y+9,4,2,meta.skillColor);
+            }
+          }else if(ps.chapter===2){
+            square(x,y+Math.sin(angle)*r,14,10,"#32775e");
+            if(i%4===0)square(x,y+Math.sin(angle)*r-6,7,15,hue);
+          }else if(ps.chapter===3){
+            for(const side of [-1,1])square(x,y+side*Math.sin(angle)*r,10,6,side<0?"#b6f7ff":"#ffb958");
+          }else if(i%2===0){
+            const v=y+Math.sin(angle)*r;
+            square(x,v,9,11,"#291631");square(x-4,v-3,6,7,hue);square(x+7,v-3,6,7,hue);
+          }
+        }
+        if(!calm)for(let j=0;j<24;j++){
+          const angle=j*Math.PI/12+2*p;
+          const r=18+Math.max(0,p-.32)*220;
+          square(hx+Math.cos(angle)*r,hy+Math.sin(angle)*r,5,5,j%2?hue:"#fff2ab");
         }
         ctx.restore();
       }
@@ -2198,6 +2297,9 @@
               this.cycleCameraZoomMode();
               return;
             }
+          }
+          if (e.code === "Escape" && !e.repeat && this.skipChapterShot()) {
+            e.preventDefault(); e.stopImmediatePropagation(); return;
           }
           if (e.code === "Escape") {
             const am = document.getElementById("modal-assessment-report");

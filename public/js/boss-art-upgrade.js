@@ -1,4 +1,4 @@
-﻿/* Harvest Frontier Beta v0.99 — four procedural 16-bit boss forms. */
+﻿/* Harvest Frontier — illustrated guardians of the four islands. */
 (function (global) {
   "use strict";
   if (global.__HF_BOSS_ART_APPLIED__) return;
@@ -22,11 +22,16 @@
       cuts.sort((a, b) => a - b);
       for (let i = 0; i + 1 < cuts.length; i += 2) {
         const left = Math.ceil(cuts[i]), right = Math.floor(cuts[i + 1]);
+        // Batch adjacent pixels of each solid facet into a single canvas call.
+        let start = left, color;
         for (let x = left; x <= right; x++) {
           const shade = (x - left) / Math.max(1, right - left) * 0.65 + (y - top) / Math.max(1, bottom - top) * 0.35;
-          const noise = texture ? BAYER[y & 3][x & 3] / 48 : 0;
-          pr(ctx, x, y, 1, 1, colors[Math.min(colors.length - 1, Math.floor((shade + noise) * colors.length))]);
+          const noise = texture ? BAYER[y & 3][x & 3] / 150 : 0;
+          const next = colors[Math.min(colors.length - 1, Math.floor((shade + noise) * colors.length))];
+          if (color && color !== next) { pr(ctx, start, y, x - start, 1, color); start = x; }
+          color = next;
         }
+        if (color) pr(ctx, start, y, right - start + 1, 1, color);
       }
     }
   }
@@ -61,195 +66,214 @@
     return { bob: state === "idle" ? Math.round(Math.sin(angle) * 2) : 0, sway: Math.round(Math.sin(angle) * 2), lift: Math.round(cast * 15), release: state === "cast" && ph >= 8, stride: state === "run" ? Math.round(Math.sin(angle) * 5) : 0 };
   }
 
-  function paintDemon(ctx, state, ph, rage, layers) {
-    ctx = part(ctx, layers, "base");
-    const p = pose(state, ph), by = p.bob;
-    const armor = rage ? ["#b8a0d8", "#684078", "#302038", "#180818"] : ["#a090c8", "#504068", "#282038", "#181020"];
-    const glow = rage ? "#ff7848" : "#c088f8";
-    shape(ctx, [[37, 46], [22, 54], [17 + p.sway, 90], [8, 125], [25, 120], [29, 132], [43, 121], [54, 128], [69, 119], [86, 130], [83, 112], [101, 119], [91, 89], [88, 56], [72, 45]], ["#583068", "#382048", "#201028", "#180818"]);
-    for (let i = 0; i < 6; i++) thread(ctx, [[28 + i * 10, 63], [25 + i * 11 + p.sway, 95], [17 + i * 14, 120]], 2, ["#704078", "#281030"]);
-    shape(ctx, [[39 + p.stride, 94], [53, 94], [51, 121], [46, 132], [29 + p.stride, 131], [35, 123]], armor);
-    shape(ctx, [[59, 94], [72 - p.stride, 94], [76, 121], [85 - p.stride, 131], [64, 133], [61, 120]], armor);
-    ctx = part(ctx, layers, "chest");
-    shape(ctx, [[32, 55 + by], [44, 47 + by], [70, 48 + by], [82, 58 + by], [72, 88], [63, 103], [48, 101], [39, 83]], armor);
-    for (let i = 0; i < 4; i++) shape(ctx, [[38 + i, 68 + i * 6], [53, 74 + i * 5], [55, 79 + i * 5], [41 + i, 74 + i * 6]], ["#a878a0", "#482838", "#201020"]);
-    shape(ctx, [[57, 60 + by], [66, 73], [57, 88], [51, 75]], ["#fff0c0", rage ? "#ffb048" : "#c080f0", "#702878"]);
-    thread(ctx, [[57, 64], [55, 73], [61, 77], [57, 84]], 1, ["#fff0d0"]);
-    ctx = part(ctx, layers, "arms");
-    for (const side of [-1, 1]) {
-      const x = 56 + side * 24;
-      shape(ctx, [[x - 11, 57], [x - 8, 47], [x, 43], [x + 13, 53], [x + 9, 65]], armor);
-      thread(ctx, [[x, 52], [x + side * 6, 38], [x + side * 10, 33]], 5, ["#d8c0a0", "#605058", OUT]);
-      const lift = side === -1 ? p.lift : Math.round(p.lift * 0.7);
-      thread(ctx, [[x + side * 3, 63], [x + side * 9, 78 - lift], [x + side * 7, 90 - lift]], 11, armor);
-      for (let claw = 0; claw < 3; claw++) thread(ctx, [[x + side * 7 + claw * 3 - 3, 87 - lift], [x + side * 9 + claw * 3 - 3, 96 - lift]], 2, ["#f0d8b0", "#786070"]);
-    }
-    ctx = part(ctx, layers, "book");
-    const bookY = 78 - p.lift;
-    shape(ctx, [[10, bookY], [24, bookY - 4], [37, bookY], [35, bookY + 20], [24, bookY + 17], [12, bookY + 21]], ["#d89058", "#703038", "#301828"]);
-    shape(ctx, [[12, bookY + 1], [24, bookY - 2], [24, bookY + 15], [13, bookY + 18]], ["#f0d8a0", "#b8a080", "#786058"]);
-    shape(ctx, [[25, bookY - 2], [35, bookY + 1], [33, bookY + 17], [25, bookY + 15]], ["#f8e8c0", "#b8a080", "#786058"]);
-    for (let i = 0; i < 4; i++) { pr(ctx, 15, bookY + 3 + i * 3, 6, 1, "#785068"); pr(ctx, 27, bookY + 2 + i * 3, 5, 1, "#785068"); }
-    rune(ctx, 24, bookY + 7, glow, 3);
-    ctx = part(ctx, layers, "head");
-    shape(ctx, [[42, 27 + by], [56, 23 + by], [70, 29 + by], [72, 44 + by], [64, 57 + by], [54, 62 + by], [44, 53 + by], [39, 40 + by]], armor);
-    for (const side of [-1, 1]) {
-      thread(ctx, [[56 + side * 11, 31 + by], [56 + side * 21, 25 + by], [56 + side * 26, 12 + by], [56 + side * 21, 8 + by]], rage ? 10 : 8, ["#b8a8c0", "#605068", "#282030"]);
-      thread(ctx, [[56 + side * 20, 21 + by], [56 + side * 25, 17 + by]], 2, [glow]);
-    }
-    shape(ctx, [[43, 36 + by], [55, 40 + by], [68, 35 + by], [64, 49 + by], [56, 55 + by], [48, 49 + by]], ["#382038", "#180818", "#080810"]);
-    if (state !== "defeat") {
-      thread(ctx, [[44, 39 + by], [51, 42 + by]], 2, [rage ? "#fff0a0" : "#ff6878"]);
-      thread(ctx, [[60, 42 + by], [67, 38 + by]], 2, [rage ? "#fff0a0" : "#ff6878"]);
-    }
-    for (let i = 0; i < 4; i++) pr(ctx, 50 + i * 4, 49 + by + (i % 2), 2, 3, "#c8b8a0");
-    if (rage) {
-      thread(ctx, [[56, 24 + by], [53, 33 + by], [58, 37 + by], [55, 46 + by]], 2, ["#ffb868", "#d84038"]);
-      for (let i = 0; i < 5; i++) rune(ctx, 18 + i * 18, 107 - ((i * 11 + ph * 3) % 26), glow, 2);
-    }
-    ctx = part(ctx, layers, "book");
-    if (state === "cast") for (let i = 0; i < 5; i++) rune(ctx, 12 + i * 6, bookY - 7 - (i % 2) * 6, p.release ? "#fff0a0" : glow, p.release ? 4 : 2);
+  // Coordinates for one half of a creature are measured from its centreline.
+  // Dark seams between the plates keep the forms readable at menu scale.
+  const bone=["#fff7c8","#efbe79","#bc674c","#5e374b"];
+  const veil=["#a88acf","#584378","#342553","#211731"];
+  const coal=["#524969","#302441","#201531","#121125"];
+  const brass=["#ffeda0","#ffc34f","#c36739","#6a3440"];
+  const frost=["#e3ffff","#6ce7f2","#3884cb","#31376e"];
+  const flame=["#fff6a1","#ffad47","#ea4e4f","#8f2947"];
+  const jade=["#caff81","#4ad799","#148478","#153c54"];
+  const pink=["#ffe1ab","#ff8593","#db436b","#732457"];
+
+  function carve(ctx,d=1,dy=0) {
+    const points=list=>list.map(([x,y])=>[56+x*d,y+dy]);
+    const plate=(path,p)=>shape(ctx,points(path),p);
+    const gem=(x,y,w,h,p)=>oval(ctx,56+x*d,y+dy,w,h,p);
+    const edge=(path,w,c)=>thread(ctx,points(path),w,Array.isArray(c)?c:[c]);
+    const sigil=(x,y,c,n)=>rune(ctx,56+x*d,y+dy,c,n);
+    const dot=(x,y,w,h,c)=>pr(ctx,56+x*d-(d<0?w:0),y+dy,w,h,c);
+    return {plate,gem,edge,sigil,dot};
+  }
+  function eyes(ctx,d,y,glow) {
+    const {plate,dot}=carve(ctx,d,y);
+    plate([[2,1],[16,-5],[14,4],[8,7],[3,5]],[OUT]);
+    plate([[4,2],[14,-2],[11,4],[7,5]],[glow]);
+    dot(8,1,3,3,"#ffffdb");
   }
 
-  function paintFlora(ctx, state, ph, rage, layers) {
-    ctx = part(ctx, layers, "base");
-    const p = pose(state, ph);
-    const bark = ["#b0a070", "#786040", "#483828", "#282020"];
-    const vine = rage ? ["#e8c080", "#a05868", "#583050"] : ["#98b880", "#487050", "#284838"];
-    const glow = rage ? "#ffb868" : "#e080d8";
-    for (let i = 0; i < 7; i++) {
-      const end = 10 + i * 15;
-      thread(ctx, [[52 + (i % 3) * 5, 94], [38 + i * 5, 114], [end, 126 + (i % 2) * 7], [end - 6, 131]], 8, bark);
-      thread(ctx, [[end, 124], [end + (i % 2 ? 8 : -7), 116]], 2, vine);
+  // Keeper of the sealed almanac. Each horn, feather and folio has a lit rim.
+  function paintDemon(ctx,state,ph,rage,layers) {
+    const p=pose(state,ph), glow=rage?"#ff703d":"#87fff4", mantle=rage?pink:veil;
+    const base=part(ctx,layers,"base"), chest=part(ctx,layers,"chest");
+    const arms=part(ctx,layers,"arms"), head=part(ctx,layers,"head"), book=part(ctx,layers,"book");
+    const pageY=87-p.lift;
+    for(const d of [-1,1]){
+      const b=carve(base,d), foot=p.stride*d;
+      b.plate([[0,54],[25,51],[38,80],[48,127-foot],[29,116],[24,133],[0,122]],mantle);
+      for(let i=0;i<3;i++)b.edge([[10+i*7,66],[14+i*7,96],[14+i*12,118-foot]],2,mantle[1]);
+      b.plate([[3,94],[21,94],[23,125-foot],[30,130-foot],[29,134-foot],[5,134-foot]],coal);
+      b.edge([[7,125-foot],[18,124-foot],[28,130-foot]],3,brass);
+      const c=carve(chest,d);
+      c.plate([[0,47],[24,49],[29,69],[17,99],[6,119],[0,114]],coal);
+      for(let i=0;i<4;i++)c.plate([[1,61+i*10],[23-i*2,54+i*11],[20-i*2,65+i*10],[1,74+i*10]],mantle);
+      c.edge([[1,111],[14,99],[26,57]],3,brass);
+      const a=carve(arms,d,-Math.round(p.lift*.55));
+      a.plate([[15,51],[31,48],[43,39],[39,57],[48,70],[35,66],[30,79],[18,69]],mantle);
+      a.edge([[16,53],[33,50],[42,40]],3,brass);
+      a.plate([[31,69],[40,69],[44,89],[30,95],[24,86]],coal);
+      a.sigil(35,79,glow,4);
+      const h=carve(head,d,p.bob);
+      h.plate([[0,21],[22,25],[18,52],[0,65]],coal);
+      // Paired curling antlers and layered brow.
+      h.plate([[12,31],[30,23],[39,13],[39,4],[47,12],[44,25],[27,38],[16,42]],bone);
+      h.edge([[18,33],[34,25],[42,15],[39,5]],2,bone[0]);
+      for(let j=0;j<3;j++)h.edge([[23+6*j,27-4*j],[27+6*j,35-5*j]],2,coal[1]);
+      h.plate([[1,34],[6,16],[13,25],[25,18],[20,34],[30,30],[23,41],[9,37]],mantle);
+      h.edge([[1,35],[12,31],[24,23]],2,brass);
+      h.plate([[4,45],[19,38],[23,46],[17,45],[19,51],[10,58],[4,55]],bone);
+      h.plate([[0,43],[8,47],[4,56],[0,61]],brass);
+      eyes(head,d,38+p.bob,glow);
+      const f=carve(book,d,pageY);
+      f.plate([[0,-4],[9,-9],[28,-7],[32,10],[13,9],[0,15]],brass);
+      f.plate([[0,-5],[11,-11],[27,-9],[28,7],[13,6],[0,12]],bone);
+      for(let i=0;i<4;i++)f.edge([[5,-3+i*3],[14,-6+i*3],[24,-5+i*3]],1,"#814250");
+      for(let i=0;i<3;i++)f.gem(30+i*2,-2+i*4,4,3,mantle);
+      f.sigil(19,-19-p.lift,glow,3);
     }
-    for (const side of [-1, 1]) {
-      ctx = part(ctx, layers, side < 0 ? "tendrilL" : "tendrilR");
-      const lift = side * p.lift;
-      const arm = [[56 + side * 16, 57], [56 + side * 31, 66 - lift], [56 + side * 42, 49 - lift / 2], [56 + side * 47, 32 - lift / 3], [56 + side * 37, 29 - lift / 3]];
-      thread(ctx, arm, 10, vine);
-      for (let i = 0; i < 4; i++) shape(ctx, [[56 + side * (26 + i * 6), 61 - i * 7 - lift / 2], [56 + side * (34 + i * 6), 51 - i * 7 - lift / 2], [56 + side * (27 + i * 6), 56 - i * 7 - lift / 2]], ["#e0c090", "#805060"]);
-    }
-    ctx = part(ctx, layers, "chest");
-    shape(ctx, [[45, 41], [65, 42], [77, 65], [69, 79], [59, 91], [66, 108], [55, 120], [38, 113], [35, 100], [45, 86], [37, 68]], bark);
-    thread(ctx, [[45, 47], [55, 66], [48, 82], [53, 96], [46, 112]], 4, ["#d0b078", "#584028"]);
-    thread(ctx, [[65, 50], [58, 68], [65, 82], [56, 100], [61, 111]], 3, ["#a88858", "#302018"]);
-    for (let i = 0; i < 6; i++) {
-      const y = 61 + i * 8;
-      shape(ctx, [[42, y], [55, y + 4], [69, y - 1], [64, y + 6], [52, y + 9], [42, y + 4]], vine);
-    }
-    oval(ctx, 56, 73, 9, 13, [glow, "#783858", "#281828"]);
-    shape(ctx, [[56, 62], [60, 72], [55, 84], [51, 73]], ["#fff0c0", glow, "#885078"]);
-    ctx = part(ctx, layers, "head");
-    for (const side of [-1, 1]) {
-      const sway = side * p.sway;
-      thread(ctx, [[56 + side * 9, 40], [56 + side * 17, 24 + sway], [56 + side * 30, 18 + sway], [56 + side * 37, 6 + sway]], 7, bark);
-      thread(ctx, [[56 + side * 19, 25 + sway], [56 + side * 17, 11 + sway], [56 + side * 10, 5]], 4, vine);
-      thread(ctx, [[56 + side * 28, 20 + sway], [56 + side * 42, 17], [56 + side * 46, 9]], 3, vine);
-      for (let j = 0; j < 3; j++) shape(ctx, [[56 + side * (16 + j * 8), 22 + j * 4], [56 + side * (24 + j * 8), 18 + j * 4], [56 + side * (21 + j * 8), 30 + j * 3]], vine);
-    }
-    ctx = part(ctx, layers, "head");
-    shape(ctx, [[43, 29 + p.bob], [60, 26 + p.bob], [72, 35 + p.bob], [66, 49 + p.bob], [56, 59 + p.bob], [43, 51 + p.bob], [37, 41 + p.bob]], bark);
-    shape(ctx, [[42, 37 + p.bob], [55, 40 + p.bob], [67, 35 + p.bob], [63, 48 + p.bob], [53, 53 + p.bob]], ["#403028", "#181818"]);
-    if (state !== "defeat") { pr(ctx, 44, 39 + p.bob, 7, 2, glow); pr(ctx, 59, 38 + p.bob, 7, 2, glow); }
-    for (let i = 0; i < 5; i++) thread(ctx, [[45 + i * 4, 49 + p.bob], [47 + i * 3, 54 + p.bob]], 2, ["#e0c898", "#786048"]);
-    const roses = rage ? [[31, 23], [76, 20], [57, 12], [27, 65], [84, 77]] : [[31, 23], [76, 20], [57, 12]];
-    for (const [x, y] of roses) {
-      for (let petal = 0; petal < 5; petal++) oval(ctx, x + Math.round(Math.cos(petal * 1.26) * 4), y + Math.round(Math.sin(petal * 1.26) * 4), 4, 3, [rage ? "#ffb878" : "#f0a0d0", "#a84878", "#582848"]);
-      rune(ctx, x, y, "#f8d888", 2);
-    }
-    if (state === "cast") for (let i = 0; i < 4; i++) thread(ctx, [[12 + i * 28, 126], [16 + i * 26, 110 - p.lift], [11 + i * 28, 101 - p.lift]], p.release ? 5 : 2, vine);
-    if (rage) for (let i = 0; i < 7; i++) shape(ctx, [[38 + i * 5, 65 + i * 6], [29 + i * 6, 53 + i * 6], [42 + i * 5, 62 + i * 6]], ["#ffe0a0", "#c06878", "#603048"]);
+    const face=carve(head);face.plate([[-7,26],[0,10],[7,26],[0,39]],brass);face.sigil(0,26,glow,5);
+    carve(book).sigil(0,pageY+1,glow,6);
   }
 
-  function paintStorm(ctx, state, ph, rage, layers) {
-    ctx = part(ctx, layers, "base");
-    const p = pose(state, ph), b = p.bob;
-    const ice = ["#e0f8f8", "#88c8e0", "#4880b8", "#283858"];
-    const fire = rage ? ["#fff8c8", "#ffc860", "#e86838", "#783048"] : ["#ffe0a0", "#f0a050", "#b85838", "#583048"];
-    const cloud = ["#a8b8d8", "#6078a8", "#384868", "#202838"];
-    for (let i = 0; i < 7; i++) {
-      const x = 56 + Math.round(Math.sin(ph * 0.52 + i * 0.9) * (4 + i));
-      oval(ctx, x, 122 - i * 7, 6 + i * 3, 5, i % 3 === 0 ? ice : cloud);
-      thread(ctx, [[x - 5 - i * 3, 121 - i * 7], [x + 4 + i * 3, 123 - i * 7]], 1, [i % 2 ? "#a8c8e0" : "#6878b0"]);
+  // The thorn sovereign grows out of a mass of roots and a two-tone corolla.
+  function paintFlora(ctx,state,ph,rage,layers){
+    const p=pose(state,ph), bark=rage?brass:jade, bud=rage?flame:pink, glow=rage?"#ffe755":"#d2ff73";
+    const base=part(ctx,layers,"base");
+    for(const d of [-1,1]){
+      const b=carve(base,d);
+      for(let j=0;j<3;j++){
+        const x=12+j*12;
+        b.edge([[0,72],[x/2,99],[x,114],[x+2,128],[x+13,133-j*3]],15,[bark[1],bark[3]]);
+        b.edge([[2,76],[x/2+2,99],[x+4,113],[x+7,127]],2,bark[0]);
+      }
+      const v=carve(part(ctx,layers,d<0?"tendrilL":"tendrilR"),d);
+      const tip=65-p.lift+d*p.sway;
+      v.edge([[15,99],[35,112],[47,98],[43,tip+17],[45,tip]],10,bark);
+      for(let i=0;i<3;i++)v.plate([[42,92-i*9],[52,85-i*9],[45,98-i*9]],bark);
+      v.gem(45,tip,9,11,bud);v.gem(45,tip,5,7,coal);v.gem(45,tip,2,4,[glow]);
     }
-    ctx = part(ctx, layers, "elements");
-    shape(ctx, [[43, 62 + b], [34, 42 + b], [27, 26], [21, 41], [12, 31], [17, 50], [6, 51], [24, 66], [36, 79]], ice);
-    for (let i = 0; i < 4; i++) thread(ctx, [[14 + i * 6, 48 + i * 4], [29 + i * 3, 58 + i * 4]], 1, ["#f0f8f8"]);
-    const rays = [];
-    for (let i = 0; i < 20; i++) {
-      const a = i * Math.PI / 10;
-      const r = i % 2 ? 14 : 24 + (rage ? 2 : 0);
-      rays.push([82 + Math.cos(a) * r, 51 + b + Math.sin(a) * r]);
+    const body=part(ctx,layers,"chest"),head=part(ctx,layers,"head");
+    for(const d of [-1,1]){
+      const c=carve(body,d);
+      c.plate([[0,52],[31,70],[16,93],[7,111],[0,116]],bark);
+      for(let j=0;j<3;j++){
+        const y=70+j*12;
+        c.plate([[1,y+12],[18,y-2],[35,y-7],[26,y+9],[12,y+17]],bark);
+        c.edge([[4,y+13],[18,y+6],[34,y-6]],2,bark[0]);
+      }
+      const h=carve(head,d,-Math.floor(p.lift/3));
+      h.plate([[0,44],[12,14],[28,8],[33,27],[25,46]],bud);
+      h.plate([[4,38],[25,23],[50,26],[41,43],[17,55]],bud);
+      h.plate([[2,41],[23,37],[39,49],[29,63],[5,59]],bud);
+      h.plate([[0,43],[24,46],[27,65],[12,78],[0,62]],bud);
+      for(const [x,y] of [[25,13],[45,29],[34,50],[14,70]]){
+        h.edge([[x,y],[14,41]],2,bud[0]);h.gem(x,y,2,2,brass);
+      }
     }
-    shape(ctx, rays, fire);
-    oval(ctx, 84, 51 + b, 13, 13, fire);
-    ctx = part(ctx, layers, "arms");
-    for (const side of [-1, 1]) {
-      thread(ctx, [[56 + side * 15, 62 + b], [56 + side * 28, 78 - p.lift], [56 + side * 37, 67 - p.lift]], 9, side < 0 ? ice : fire);
-      oval(ctx, 56 + side * 38, 64 - p.lift, p.release ? 10 : 6, p.release ? 10 : 6, side < 0 ? ice : fire);
+    const face=carve(head,1,-Math.floor(p.lift/3));
+    face.gem(0,43,23,21,coal);face.plate([[-15,31],[0,4],[15,31],[0,42]],bark);
+    face.sigil(0,25,glow,6);
+    for(const d of [-1,1]){
+      const h=carve(head,d,-Math.floor(p.lift/3));
+      h.edge([[1,38],[12,32],[20,33]],3,bark[1]);
+      eyes(head,d,39-Math.floor(p.lift/3),glow);
+      for(let i=0;i<3;i++)h.plate([[i*5,53-i],[i*5+5,52-i],[i*5+3,60-i*2]],bone);
     }
-    ctx = part(ctx, layers, "chest");
-    shape(ctx, [[42, 51 + b], [58, 47 + b], [74, 56 + b], [70, 79 + b], [60, 93], [48, 87], [37, 72]], cloud);
-    shape(ctx, [[55, 54 + b], [65, 57 + b], [58, 67 + b], [66, 66 + b], [51, 87 + b], [55, 72 + b], [48, 72 + b]], ["#fff8d8", "#ffe088", "#b89860"]);
-    ctx = part(ctx, layers, "head");
-    shape(ctx, [[45, 27 + b], [57, 23 + b], [68, 29 + b], [68, 43 + b], [58, 54 + b], [47, 47 + b], [41, 36 + b]], ["#c8d8e8", "#7888b8", "#384868", "#202038"]);
-    shape(ctx, [[45, 34 + b], [56, 39 + b], [65, 33 + b], [61, 47 + b], [53, 48 + b]], ["#484878", "#181828"]);
-    if (state !== "defeat") { pr(ctx, 46, 36 + b, 6, 2, "#a8f0f8"); pr(ctx, 59, 35 + b, 6, 2, "#ffe088"); }
-    thread(ctx, [[40, 24 + b], [46, 14 + b], [65, 14 + b], [73, 23 + b]], 2, [rage ? "#ffe8b8" : "#8898c8"]);
-    for (let i = 0; i < 3; i++) {
-      const a = i * Math.PI * 2 / 3 + ph * Math.PI / 18;
-      const x = 56 + Math.round(Math.cos(a) * 24), y = 17 + Math.round(Math.sin(a) * 10);
-      rune(ctx, x, y, ["#a8e8f8", "#ffd878", "#c8a0f0"][i], 4);
-    }
-    if (rage) {
-      for (let i = 0; i < 3; i++) thread(ctx, [[32 + i * 24, 35], [27 + i * 24, 45], [35 + i * 24, 44], [29 + i * 24, 57]], 2, ["#fff0b8", "#c8a0e0"]);
-      shape(ctx, [[50, 27 + b], [52, 17 + b], [56, 23 + b], [60, 16 + b], [64, 28 + b]], ["#f8e8c0", "#b098d0"]);
-    }
-    if (p.release) for (const side of [-1, 1]) thread(ctx, [[56 + side * 38, 57], [56 + side * 47, 65], [56 + side * 45, 83]], 3, [side < 0 ? "#c8f8f8" : "#ffe0a0"]);
+    carve(body).sigil(0,88,glow,9);
   }
 
-  function paintPest(ctx, state, ph, rage, layers) {
-    const p = pose(state, ph);
-    const shell = rage ? ["#f0c0d0", "#b86898", "#603860", "#281830"] : ["#c8d890", "#80a060", "#486050", "#202838"];
-    const membrane = rage ? ["#d8b0d8", "#885888", "#483050", "#281830"] : ["#b8c8a0", "#708878", "#405858", "#283038"];
-    const glow = rage ? "#ff88c0" : "#d8f898";
-    const spread = rage ? 5 : 0;
-    for (const side of [-1, 1]) {
-      ctx = part(ctx, layers, side < 0 ? "wingL" : "wingR");
-      const wing = [[56 + side * 10, 55], [56 + side * (43 + spread), 29 + p.sway], [56 + side * (47 + spread), 66], [56 + side * 35, 95], [56 + side * 20, 81]];
-      shape(ctx, wing, membrane);
-      for (let i = 0; i < 4; i++) thread(ctx, [[56 + side * 13, 56], [56 + side * (39 + spread - i * 3), 40 + i * 14 + p.sway]], 1, ["#b0b898", "#384848"]);
-      ctx = part(ctx, layers, "legs");
-      thread(ctx, [[56 + side * 17, 77], [56 + side * 38, 93 - p.stride], [56 + side * 29, 122], [56 + side * 44, 130]], 7, shell);
-      thread(ctx, [[56 + side * 16, 89], [56 + side * 24, 106 + p.stride], [56 + side * 17, 130]], 6, shell);
-      thread(ctx, [[56 + side * 18, 59], [56 + side * 36, 63 - p.lift], [56 + side * 42, 84 - p.lift], [56 + side * 32, 90 - p.lift]], 7, shell);
-      for (let i = 0; i < 3; i++) shape(ctx, [[56 + side * 33, 69 + i * 6 - p.lift], [56 + side * 44, 65 + i * 6 - p.lift], [56 + side * 37, 75 + i * 6 - p.lift]], ["#e0d0a8", "#908060", "#483848"]);
+  // A storm lion with a spiral tail of cloud and two opposing weather fronts.
+  function paintStorm(ctx,state,ph,rage,layers) {
+    const p=pose(state,ph), light=rage?flame:frost;
+    const base=part(ctx,layers,"base"), halo=part(ctx,layers,"elements"),arms=part(ctx,layers,"arms");
+    const chest=part(ctx,layers,"chest"), head=part(ctx,layers,"head");
+    const b=carve(base);
+    for(let j=6;j>=0;j--){
+      const y=81+j*8,x=Math.round(Math.sin(j+p.sway*.35)*6),w=33-j*4;
+      b.plate([[x-w,y-4],[x+w,y-10],[x+w-7,y+5],[x-w+7,y+13]],j%2?veil:light);
+      b.edge([[x-w+1,y-4],[x,y-3],[x+w-2,y-9]],2,light[0]);
     }
-    ctx = part(ctx, layers, "chest");
-    oval(ctx, 56, 89, 17, 28, shell);
-    for (let i = 0; i < 5; i++) shape(ctx, [[40 + i, 72 + i * 8], [55, 77 + i * 8], [72 - i, 71 + i * 8], [67 - i, 80 + i * 8], [55, 84 + i * 8], [44 + i, 79 + i * 8]], shell);
-    thread(ctx, [[56, 108], [61, 118], [57, 131], [50, 134]], 5, ["#d0c0a0", "#706078", "#302030"]);
-    shape(ctx, [[42, 48 + p.bob], [56, 43 + p.bob], [72, 50 + p.bob], [74, 69], [61, 82], [48, 76], [37, 61]], shell);
-    oval(ctx, 56, 62 + p.bob, rage ? 9 : 7, rage ? 12 : 9, ["#f0f8c0", glow, "#809850", "#384838"]);
-    for (let i = 0; i < 7; i++) rune(ctx, 56 + Math.round(Math.cos(i * 0.9 + ph * 0.15) * 12), 62 + Math.round(Math.sin(i * 0.9 + ph * 0.15) * 13), glow, 1);
-    ctx = part(ctx, layers, "head");
-    shape(ctx, [[43, 29 + p.bob], [53, 23 + p.bob], [66, 26 + p.bob], [73, 39 + p.bob], [67, 51 + p.bob], [56, 58 + p.bob], [43, 49 + p.bob], [38, 38 + p.bob]], shell);
-    for (const side of [-1, 1]) {
-      ctx = part(ctx, layers, "head");
-      thread(ctx, [[56 + side * 10, 30], [56 + side * 18, 19 + p.sway], [56 + side * 15, 7], [56 + side * 24, 4]], 3, [glow, "#607850", "#283038"]);
-      oval(ctx, 56 + side * 10, 38 + p.bob, 6, 8, ["#ffb0b8", "#c85078", "#703850"]);
-      for (let iy = 0; iy < 3; iy++) for (let ix = 0; ix < 2; ix++) pr(ctx, 56 + side * 10 - 3 + ix * 4 + (iy % 2), 33 + iy * 4 + p.bob, 1, 2, state === "defeat" ? "#685060" : "#ffe0b8");
-      ctx = part(ctx, layers, "jaw");
-      const jaw = (rage ? 3 : 0) + (ph % 4 < 2 ? 1 : 0);
-      thread(ctx, [[56 + side * 11, 46], [56 + side * (15 + jaw), 56], [56 + side * 5, 61]], 4, ["#e0d8b0", "#a89888", "#483848"]);
-      if (rage) { oval(ctx, 56 + side * 20, 68, 5, 6, ["#e8c8a0", "#b86898", "#603850"]); rune(ctx, 56 + side * 20, 67, glow, 2); }
+    for(const d of [-1,1]){
+      const element=d>0?flame:light, side=carve(halo,d);
+      side.edge([[4,15],[18,18],[39,33],[42,55],[37,68]],4,element);
+      side.plate([[25,34],[44,15],[39,35],[52,28],[36,57],[37,41]],element);
+      for(let i=0;i<4;i++)side.gem(17+i*7,62-i%2*6,11-i,10-i,element);
+      const a=carve(arms,d,-p.lift);
+      a.plate([[13,77],[33,64],[41,76],[33,95],[22,94]],coal);
+      a.edge([[23,89],[29,72],[40,71]],5,brass);
+      a.gem(38,88,11,12,element);
+      for(let i=0;i<3;i++)a.gem(30+i*7,92-i,4,6,element);
+      a.sigil(39,82,"#fffedb",6);
+      if(p.release)a.edge([[42,77],[53,70],[44,62],[53,52]],4,element);
+      const c=carve(chest,d);
+      c.plate([[0,46],[32,57],[22,86],[0,101]],veil);
+      c.edge([[0,91],[17,80],[24,67]],4,brass);
+      const h=carve(head,d);
+      for(let i=0;i<4;i++)h.gem(9+i*5,26+6*i,10,10,element);
+      h.plate([[0,20],[13,26],[28,15],[22,43],[16,59],[0,64]],coal);
+      h.plate([[0,30],[13,29],[26,20],[16,35],[3,38]],element);
+      h.plate([[10,46],[25,39],[22,51],[32,48],[17,61],[7,59]],element);
+      h.gem(7,49,9,6,bone);
+      h.plate([[8,53],[15,52],[12,63]],bone);
+      eyes(head,d,35,element[0]);
     }
-    ctx = part(ctx, layers, "head");
-    shape(ctx, [[49, 29], [51, 11], [57, 20], [62, 9], [65, 29]], rage ? ["#f8c0d8", "#c85898", "#582848"] : ["#d8d8a0", "#889858", "#384838"]);
-    if (state === "cast") for (let i = 0; i < 5; i++) {
-      const a = i * 1.26 + ph * 0.2;
-      oval(ctx, 56 + Math.round(Math.cos(a) * (p.release ? 36 : 21)), 64 + Math.round(Math.sin(a) * (p.release ? 29 : 17)), 3, 3, ["#f0f8c0", glow, "#687850"]);
+    const h=carve(head);
+    h.plate([[-11,19],[0,5],[11,19],[0,34]],brass);h.sigil(0,20,"#fffacb",6);
+    h.plate([[-6,45],[6,45],[0,51]],coal);
+    h.plate([[-12,59],[0,64],[12,59],[0,78]],light);
+    carve(chest).sigil(0,83,"#fffedc",7);
+  }
+
+  // The orchard-devouring scarab. Wing membranes are articulated independently.
+  function paintPest(ctx,state,ph,rage,layers){
+    const p=pose(state,ph), chitin=rage?flame:jade, core=rage?"#ffeb82":"#e4ff72";
+    const base=part(ctx,layers,"base");
+    for(const d of [-1,1]){
+      const wing=carve(part(ctx,layers,d===1?"wingR":"wingL"),d);
+      const lift=p.lift;
+      wing.plate([[16,55],[34,46-lift],[52,22-lift],[50,71],[39,92],[16,89]],veil);
+      wing.plate([[19,64],[44,42-lift],[49,32-lift],[43,64],[29,79]],chitin);
+      wing.plate([[27,87],[49,65],[48,88],[36,111],[27,96]],chitin);
+      for(let i=0;i<3;i++){
+        wing.edge([[18,75],[41+i*3,47+i*7-lift]],2,coal[1]);
+        wing.gem(40+i*3,55+i*5-lift,2,3,brass);
+      }
+      wing.edge([[20,56],[35,46-lift],[51,22-lift]],3,brass);
+      const legs=carve(part(ctx,layers,"legs"),d);
+      for(let i=0;i<3;i++){
+        const x=47-i*9, y=91+i*12+p.stride*d;
+        legs.edge([[12,89],[x-2,y-16],[x+3,y+3],[x-1,y+17]],9,coal);
+        legs.edge([[x-2,y-16],[x+4,y+3],[x-1,y+17]],3,chitin);
+        legs.gem(x-2,y-15,5,6,brass);
+      }
+      carve(base,d).edge([[11,30],[24,9],[39,7],[45,11]],3,chitin);
     }
+    const chest=part(ctx,layers,"chest"), head=part(ctx,layers,"head"), jaw=part(ctx,layers,"jaw");
+    const body=carve(chest);body.gem(0,86,25,41,coal);
+    for(const d of [-1,1]){
+      const c=carve(chest,d);
+      for(let i=0;i<4;i++){
+        const y=69+i*12;
+        c.plate([[2,y-6],[23-i,y-15],[27-i,y+1],[5,y+11]],chitin);
+        c.edge([[4,y+8],[22-i,y+1]],2,brass);
+      }
+      c.plate([[7,62],[28,45],[36,46],[31,68],[14,79]],chitin);
+      c.sigil(24,59,core,5);
+      const h=carve(head,d);
+      h.plate([[0,12],[15,25],[23,18],[23,45],[12,62],[0,64]],coal);
+      h.plate([[0,24],[15,18],[22,8],[20,31],[3,38]],chitin);
+      h.edge([[1,36],[15,29],[22,10]],3,brass);
+      eyes(head,d,38,core);
+      for(let i=0;i<3;i++)h.gem(18-i*3,42+i*4,2,2,pink);
+      const j=carve(jaw,d,-Math.round(p.lift*.4));
+      j.plate([[14,48],[24,45],[24,59],[6,72],[12,56],[6,59]],brass);
+      j.edge([[22,48],[20,59],[8,70]],2,bone[0]);
+    }
+    const crest=carve(head);
+    crest.plate([[-4,40],[-6,24],[-11,12],[-8,3],[0,13],[8,3],[11,12],[6,24],[4,40]],chitin);
+    crest.sigil(0,25,core,5);
+    for(let y=76;y<=110;y+=12)body.sigil(0,y,core,5);
   }
 
   function makeBuf(w, h) {

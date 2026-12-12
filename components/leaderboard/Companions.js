@@ -91,7 +91,7 @@ export function Portrait({ score, full = false, flip = false }) {
       ctx.clearRect(0, 0, 64, 80);
       ctx.imageSmoothingEnabled = false;
       if (full) ctx.drawImage(frame, 0, 0);
-      else ctx.drawImage(frame, 14, 14, 36, 36, 0, 0, 36, 36);
+      else ctx.drawImage(frame, 12, 7, 41, 41, 0, 0, 36, 36);
     }).catch(() => {});
     return () => { disposed = true; };
   }, [score, full]);

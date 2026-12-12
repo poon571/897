@@ -2,6 +2,15 @@
 import { useEffect } from "react";
 import Script from "next/script";
 
+function OutfitOption({ active, children, ...option }) {
+  return (
+    <button type="button" className={"custom-opt-btn" + (active ? " active" : "")} {...option}>
+      <canvas width="48" height="48" aria-hidden="true" />
+      <span>{children}</span>
+    </button>
+  );
+}
+
 function FieldWorkshop({ chapter }) {
   const ch = "ch" + chapter;
   const id = ch + "-mg";
@@ -126,10 +135,10 @@ export default function GamePage() {
         href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Kanit:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap"
         rel="stylesheet"
       />
-      <link rel="stylesheet" href="/css/style.css?v=0.99.15-beta" />
+      <link rel="stylesheet" href="/css/style.css?v=0.99.17-beta" />
       <link rel="stylesheet" href="/css/undertale.css" />
-      <link rel="stylesheet" href="/css/learning-guide.css?v=0.99.15-beta" />
-      <link rel="stylesheet" href="/css/field-workshop.css?v=0.99.15-beta" />
+      <link rel="stylesheet" href="/css/learning-guide.css?v=0.99.17-beta" />
+      <link rel="stylesheet" href="/css/field-workshop.css?v=0.99.17-beta" />
 
       <style>{`
         #ui-layer:not([data-practice]) :is(#admin-quick-bar, #modal-boss-test, #btn-open-boss-test, #btn-admin-reset-modal, #sj-quick-boss-test-card),
@@ -170,7 +179,7 @@ export default function GamePage() {
             <div className="menu-title-area">
               <h1 className="menu-game-title">HARVEST FRONTIER</h1>
               <p className="menu-game-subtitle">ผจญภัยสู่โลกเกษตรกรรมแห่งอนาคต</p>
-              <p className="menu-version-tag">BETA v0.99.15 — BY KORON</p>
+              <p className="menu-version-tag">BETA v0.99.17 — BY KORON</p>
             </div>
             <div className="menu-buttons-area">
               <button id="btn-menu-start" className="menu-btn menu-btn-primary"
@@ -718,7 +727,7 @@ export default function GamePage() {
                   👖 กางเกง
                 </button>
                 <button id="tab-custom-gear" className="custom-tab-btn" data-tab="gear">
-                  🎒 อุปกรณ์ &amp; ปีก
+                  🎒 ของแต่ง
                 </button>
                 <button id="tab-custom-costume" className="custom-tab-btn" data-tab="costume">
                   ✨ คอสตูม
@@ -729,59 +738,67 @@ export default function GamePage() {
               <div id="pane-custom-head" className="custom-tab-pane">
                 {/* Hats & Accessories (20 styles) */}
                 <div className="custom-subgroup">
-                  <div className="custom-subgroup-title">หมวก &amp; เครื่องประดับหัว (20 แบบ)</div>
+                  <div className="custom-subgroup-title">หมวก &amp; เครื่องประดับหัว (24 แบบ)</div>
                   <div className="custom-options-grid" id="grid-opt-hat">
-                    <button className="custom-opt-btn active" data-hat="none">ไม่มี (None)</button>
-                    <button className="custom-opt-btn" data-hat="straw">🌾 หมวกฟาง</button>
-                    <button className="custom-opt-btn" data-hat="bandana">🧣 ผ้าโพกหัว</button>
-                    <button className="custom-opt-btn" data-hat="crown">🌸 มงกุฎดอกไม้</button>
-                    <button className="custom-opt-btn" data-hat="beret">🎨 หมวกเบเร่ต์</button>
-                    <button className="custom-opt-btn" data-hat="circlet">💫 ที่คาดทอง</button>
-                    <button className="custom-opt-btn" data-hat="witch">🧙 หมวกแม่มด</button>
-                    <button className="custom-opt-btn" data-hat="knight">🛡️ หมวกอัศวิน</button>
-                    <button className="custom-opt-btn" data-hat="king">👑 มงกุฎราชา</button>
-                    <button className="custom-opt-btn" data-hat="cowboy">🤠 หมวกคาวบอย</button>
-                    <button className="custom-opt-btn" data-hat="catears">🐱 หูแมวเหมียว</button>
-                    <button className="custom-opt-btn" data-hat="pirate">☠️ หมวกโจรสลัด</button>
-                    <button className="custom-opt-btn" data-hat="glasses">🕶️ แว่นกันแดด</button>
-                    <button className="custom-opt-btn" data-hat="santa">🎅 หมวกซานต้า</button>
-                    <button className="custom-opt-btn" data-hat="foxmask">🦊 หน้ากากจิ้งจอก</button>
-                    <button className="custom-opt-btn" data-hat="halo">😇 วงแหวนเทวทูต</button>
-                    <button className="custom-opt-btn" data-hat="horns">😈 เขาจอมมาร</button>
-                    <button className="custom-opt-btn" data-hat="sprout">🌱 ต้นกล้าบนหัว</button>
-                    <button className="custom-opt-btn" data-hat="headset">🎧 หูฟังไซเบอร์</button>
-                    <button className="custom-opt-btn" data-hat="goggles">🥽 แว่นนักประดิษฐ์</button>
+                    <OutfitOption active data-hat="none">ไม่มี</OutfitOption>
+                    <OutfitOption data-hat="straw">หมวกฟาง</OutfitOption>
+                    <OutfitOption data-hat="bandana">ผ้าโพกหัว</OutfitOption>
+                    <OutfitOption data-hat="crown">มงกุฎดอกไม้</OutfitOption>
+                    <OutfitOption data-hat="beret">หมวกเบเร่ต์</OutfitOption>
+                    <OutfitOption data-hat="circlet">ที่คาดทอง</OutfitOption>
+                    <OutfitOption data-hat="witch">หมวกแม่มด</OutfitOption>
+                    <OutfitOption data-hat="knight">หมวกอัศวิน</OutfitOption>
+                    <OutfitOption data-hat="king">มงกุฎราชา</OutfitOption>
+                    <OutfitOption data-hat="cowboy">หมวกคาวบอย</OutfitOption>
+                    <OutfitOption data-hat="catears">หูแมวเหมียว</OutfitOption>
+                    <OutfitOption data-hat="pirate">หมวกโจรสลัด</OutfitOption>
+                    <OutfitOption data-hat="glasses">แว่นกันแดด</OutfitOption>
+                    <OutfitOption data-hat="santa">หมวกซานต้า</OutfitOption>
+                    <OutfitOption data-hat="foxmask">หน้ากากจิ้งจอก</OutfitOption>
+                    <OutfitOption data-hat="halo">วงแหวนเทวทูต</OutfitOption>
+                    <OutfitOption data-hat="horns">เขาจอมมาร</OutfitOption>
+                    <OutfitOption data-hat="sprout">ต้นกล้าบนหัว</OutfitOption>
+                    <OutfitOption data-hat="headset">หูฟังไซเบอร์</OutfitOption>
+                    <OutfitOption data-hat="goggles">แว่นนักประดิษฐ์</OutfitOption>
+                    <OutfitOption data-hat="rice">ปิ่นรวงข้าว</OutfitOption>
+                    <OutfitOption data-hat="mushroom">หมวกเห็ดแดง</OutfitOption>
+                    <OutfitOption data-hat="lotus_pin">บัวชมพู</OutfitOption>
+                    <OutfitOption data-hat="firefly">ปิ่นหิ่งห้อย</OutfitOption>
                   </div>
                 </div>
 
-                {/* Hairstyles (24 styles) */}
+                {/* Hairstyles (28 styles) */}
                 <div className="custom-subgroup">
-                  <div className="custom-subgroup-title">ทรงผม (24 รูปแบบ)</div>
+                  <div className="custom-subgroup-title">ทรงผม (28 รูปแบบ)</div>
                   <div className="custom-options-grid" id="grid-opt-hair">
-                    <button className="custom-opt-btn active" data-hair="short">1. ผมสั้น</button>
-                    <button className="custom-opt-btn" data-hair="long">2. ผมยาว</button>
-                    <button className="custom-opt-btn" data-hair="spiky">3. ผมตั้ง</button>
-                    <button className="custom-opt-btn" data-hair="ponytail">4. หางม้า</button>
-                    <button className="custom-opt-btn" data-hair="bob">5. ผมบ๊อบ</button>
-                    <button className="custom-opt-btn" data-hair="bun">6. มัดจุก</button>
-                    <button className="custom-opt-btn" data-hair="twintail">7. มัดแกละ</button>
-                    <button className="custom-opt-btn" data-hair="afro">8. ผมหยิก</button>
-                    <button className="custom-opt-btn" data-hair="undercut">9. เปิดข้าง</button>
-                    <button className="custom-opt-btn" data-hair="wavy">10. ผมลอน</button>
-                    <button className="custom-opt-btn" data-hair="mohawk">11. โมฮอว์ก</button>
-                    <button className="custom-opt-btn" data-hair="sidebraid">12. ถักเปีย</button>
-                    <button className="custom-opt-btn" data-hair="hime">13. หน้าม้า</button>
-                    <button className="custom-opt-btn" data-hair="buzz">14. สกินเฮด</button>
-                    <button className="custom-opt-btn" data-hair="bald">15. ไม่มีผม</button>
-                    <button className="custom-opt-btn" data-hair="emo">16. ปรกหน้า</button>
-                    <button className="custom-opt-btn" data-hair="ultra">17. ผมยาวมาก</button>
-                    <button className="custom-opt-btn" data-hair="odango">18. จุกคู่</button>
-                    <button className="custom-opt-btn" data-hair="slick">19. หวีเสย</button>
-                    <button className="custom-opt-btn" data-hair="messy">20. ผมยุ่ง</button>
-                    <button className="custom-opt-btn" data-hair="ahoge">21. ปอยชี้อนิเมะ</button>
-                    <button className="custom-opt-btn" data-hair="wolfcut">22. วูล์ฟคัท</button>
-                    <button className="custom-opt-btn" data-hair="drill">23. ทวินเทลสว่าน</button>
-                    <button className="custom-opt-btn" data-hair="halfup">24. มัดครึ่งปิ่นทอง</button>
+                    <OutfitOption active data-hair="short">ผมสั้น</OutfitOption>
+                    <OutfitOption data-hair="long">ผมยาว</OutfitOption>
+                    <OutfitOption data-hair="spiky">ผมตั้ง</OutfitOption>
+                    <OutfitOption data-hair="ponytail">หางม้า</OutfitOption>
+                    <OutfitOption data-hair="bob">ผมบ๊อบ</OutfitOption>
+                    <OutfitOption data-hair="bun">มัดจุก</OutfitOption>
+                    <OutfitOption data-hair="twintail">มัดแกละ</OutfitOption>
+                    <OutfitOption data-hair="afro">ผมหยิก</OutfitOption>
+                    <OutfitOption data-hair="undercut">เปิดข้าง</OutfitOption>
+                    <OutfitOption data-hair="wavy">ผมลอน</OutfitOption>
+                    <OutfitOption data-hair="mohawk">โมฮอว์ก</OutfitOption>
+                    <OutfitOption data-hair="sidebraid">ถักเปีย</OutfitOption>
+                    <OutfitOption data-hair="hime">หน้าม้า</OutfitOption>
+                    <OutfitOption data-hair="buzz">สกินเฮด</OutfitOption>
+                    <OutfitOption data-hair="bald">ไม่มีผม</OutfitOption>
+                    <OutfitOption data-hair="emo">ปรกหน้า</OutfitOption>
+                    <OutfitOption data-hair="ultra">ผมยาวมาก</OutfitOption>
+                    <OutfitOption data-hair="odango">จุกคู่</OutfitOption>
+                    <OutfitOption data-hair="slick">หวีเสย</OutfitOption>
+                    <OutfitOption data-hair="messy">ผมยุ่ง</OutfitOption>
+                    <OutfitOption data-hair="ahoge">ปอยชี้อนิเมะ</OutfitOption>
+                    <OutfitOption data-hair="wolfcut">วูล์ฟคัท</OutfitOption>
+                    <OutfitOption data-hair="drill">ทวินเทลสว่าน</OutfitOption>
+                    <OutfitOption data-hair="halfup">มัดครึ่งปิ่นทอง</OutfitOption>
+                    <OutfitOption data-hair="plaits">เปียคู่</OutfitOption>
+                    <OutfitOption data-hair="lotus">มวยบัว</OutfitOption>
+                    <OutfitOption data-hair="braidcrown">เปียมงกุฎ</OutfitOption>
+                    <OutfitOption data-hair="curls">ลอนเมฆ</OutfitOption>
                   </div>
                 </div>
 
@@ -846,16 +863,16 @@ export default function GamePage() {
                 <div className="custom-subgroup">
                   <div className="custom-subgroup-title">แบบเสื้อผ้า (10 แบบ)</div>
                   <div className="custom-options-grid" id="grid-opt-shirt">
-                    <button className="custom-opt-btn active" data-shirt="overalls">🌾 ชุดเอี๊ยมสวน</button>
-                    <button className="custom-opt-btn" data-shirt="plaid">🪵 เชิ้ตลายสก็อต</button>
-                    <button className="custom-opt-btn" data-shirt="tunic">🍃 ชุดคลุมยาว</button>
-                    <button className="custom-opt-btn" data-shirt="armor">⚔️ เกราะหนังเบา</button>
-                    <button className="custom-opt-btn" data-shirt="vest">🛡️ เสื้อกิลด์</button>
-                    <button className="custom-opt-btn" data-shirt="hoodie">🧥 เสื้อฮู้ดสตรีท</button>
-                    <button className="custom-opt-btn" data-shirt="haori">👘 ฮาโอริญี่ปุ่น</button>
-                    <button className="custom-opt-btn" data-shirt="labcoat">🥼 เสื้อกาวน์วิจัย</button>
-                    <button className="custom-opt-btn" data-shirt="royal">👑 ฉลองพระองค์ทอง</button>
-                    <button className="custom-opt-btn" data-shirt="poncho">🧣 ปอนโชพฤกษา</button>
+                    <OutfitOption active data-shirt="overalls">ชุดเอี๊ยมสวน</OutfitOption>
+                    <OutfitOption data-shirt="plaid">เชิ้ตลายสก็อต</OutfitOption>
+                    <OutfitOption data-shirt="tunic">ชุดคลุมยาว</OutfitOption>
+                    <OutfitOption data-shirt="armor">เกราะหนังเบา</OutfitOption>
+                    <OutfitOption data-shirt="vest">เสื้อกิลด์</OutfitOption>
+                    <OutfitOption data-shirt="hoodie">เสื้อฮู้ดสตรีท</OutfitOption>
+                    <OutfitOption data-shirt="haori">ฮาโอริญี่ปุ่น</OutfitOption>
+                    <OutfitOption data-shirt="labcoat">เสื้อกาวน์วิจัย</OutfitOption>
+                    <OutfitOption data-shirt="royal">ฉลองพระองค์ทอง</OutfitOption>
+                    <OutfitOption data-shirt="poncho">ปอนโชพฤกษา</OutfitOption>
                   </div>
                 </div>
 
@@ -889,14 +906,14 @@ export default function GamePage() {
                 <div className="custom-subgroup">
                   <div className="custom-subgroup-title">แบบกางเกง / กระโปรง (8 แบบ)</div>
                   <div className="custom-options-grid" id="grid-opt-pants">
-                    <button className="custom-opt-btn active" data-pants="jeans">👖 ยีนส์ขายาว</button>
-                    <button className="custom-opt-btn" data-pants="shorts">🩳 ขาสั้นชาวสวน</button>
-                    <button className="custom-opt-btn" data-pants="cargo">🎒 กางเกงคาร์โก้</button>
-                    <button className="custom-opt-btn" data-pants="skirt">🎀 กระโปรงผจญภัย</button>
-                    <button className="custom-opt-btn" data-pants="hakama">⛩️ ฮากามะซามูไร</button>
-                    <button className="custom-opt-btn" data-pants="greaves">🛡️ เกราะขาอัศวิน</button>
-                    <button className="custom-opt-btn" data-pants="overall_skirt">👗 กระโปรงชาวสวน</button>
-                    <button className="custom-opt-btn" data-pants="joggers">👟 จ็อกเกอร์สปอร์ต</button>
+                    <OutfitOption active data-pants="jeans">ยีนส์ขายาว</OutfitOption>
+                    <OutfitOption data-pants="shorts">ขาสั้นชาวสวน</OutfitOption>
+                    <OutfitOption data-pants="cargo">กางเกงคาร์โก้</OutfitOption>
+                    <OutfitOption data-pants="skirt">กระโปรงผจญภัย</OutfitOption>
+                    <OutfitOption data-pants="hakama">ฮากามะซามูไร</OutfitOption>
+                    <OutfitOption data-pants="greaves">เกราะขาอัศวิน</OutfitOption>
+                    <OutfitOption data-pants="overall_skirt">กระโปรงชาวสวน</OutfitOption>
+                    <OutfitOption data-pants="joggers">จ็อกเกอร์สปอร์ต</OutfitOption>
                   </div>
                 </div>
 
@@ -925,30 +942,32 @@ export default function GamePage() {
               {/* TAB 4: GEAR & WINGS (NEW) */}
               <div id="pane-custom-gear" className="custom-tab-pane hidden">
                 <div className="custom-subgroup">
-                  <div className="custom-subgroup-title">ผ้าคลุม ปีก &amp; อุปกรณ์ติดหลัง (8 แบบ)</div>
+                  <div className="custom-subgroup-title">ผ้าคลุม ปีก &amp; อุปกรณ์ติดหลัง (9 แบบ)</div>
                   <div className="custom-options-grid" id="grid-opt-back">
-                    <button className="custom-opt-btn active" data-back="hero_cape">🧣 ผ้าคลุมผู้กล้า</button>
-                    <button className="custom-opt-btn" data-back="none">❌ ไม่ใส่หลัง</button>
-                    <button className="custom-opt-btn" data-back="wings_angel">🪽 ปีกเทวทูต</button>
-                    <button className="custom-opt-btn" data-back="wings_fairy">🧚 ปีกภูตพฤกษา</button>
-                    <button className="custom-opt-btn" data-back="wings_demon">🦇 ปีกอสูรทมิฬ</button>
-                    <button className="custom-opt-btn" data-back="backpack">🎒 เป้นักสำรวจ</button>
-                    <button className="custom-opt-btn" data-back="seed_basket">🧺 ตะกร้าเมล็ดพันธุ์</button>
-                    <button className="custom-opt-btn" data-back="katana_back">⚔️ ดาบคู่ไขว้หลัง</button>
+                    <OutfitOption active data-back="hero_cape">ผ้าคลุมผู้กล้า</OutfitOption>
+                    <OutfitOption data-back="none">ไม่ใส่หลัง</OutfitOption>
+                    <OutfitOption data-back="wings_angel">ปีกเทวทูต</OutfitOption>
+                    <OutfitOption data-back="wings_fairy">ปีกภูตพฤกษา</OutfitOption>
+                    <OutfitOption data-back="wings_demon">ปีกอสูรทมิฬ</OutfitOption>
+                    <OutfitOption data-back="backpack">เป้นักสำรวจ</OutfitOption>
+                    <OutfitOption data-back="seed_basket">ตะกร้าเมล็ดพันธุ์</OutfitOption>
+                    <OutfitOption data-back="katana_back">ดาบคู่ไขว้หลัง</OutfitOption>
+                    <OutfitOption data-back="bloom_pack">กระเป๋าดอกไม้</OutfitOption>
                   </div>
                 </div>
 
                 <div className="custom-subgroup">
-                  <div className="custom-subgroup-title">อุปกรณ์ถือในมือ (8 แบบ)</div>
+                  <div className="custom-subgroup-title">อุปกรณ์ถือในมือ (9 แบบ)</div>
                   <div className="custom-options-grid" id="grid-opt-tool">
-                    <button className="custom-opt-btn active" data-tool="none">✋ มือเปล่า</button>
-                    <button className="custom-opt-btn" data-tool="watering_can">🚿 บัวรดน้ำทอง</button>
-                    <button className="custom-opt-btn" data-tool="golden_hoe">⛏️ จอบทองคำ</button>
-                    <button className="custom-opt-btn" data-tool="magic_staff">🪄 คทาพฤกษา</button>
-                    <button className="custom-opt-btn" data-tool="harvest_scythe">🌙 เคียวจันทรา</button>
-                    <button className="custom-opt-btn" data-tool="magnifying">🔍 แว่นขยายวิจัย</button>
-                    <button className="custom-opt-btn" data-tool="sunflower_wand">🌻 คทาทานตะวัน</button>
-                    <button className="custom-opt-btn" data-tool="spirit_lantern">🏮 ตะเกียงหิ่งห้อย</button>
+                    <OutfitOption active data-tool="none">มือเปล่า</OutfitOption>
+                    <OutfitOption data-tool="watering_can">บัวรดน้ำทอง</OutfitOption>
+                    <OutfitOption data-tool="golden_hoe">จอบทองคำ</OutfitOption>
+                    <OutfitOption data-tool="magic_staff">คทาพฤกษา</OutfitOption>
+                    <OutfitOption data-tool="harvest_scythe">เคียวจันทรา</OutfitOption>
+                    <OutfitOption data-tool="magnifying">แว่นขยายวิจัย</OutfitOption>
+                    <OutfitOption data-tool="sunflower_wand">คทาทานตะวัน</OutfitOption>
+                    <OutfitOption data-tool="spirit_lantern">ตะเกียงหิ่งห้อย</OutfitOption>
+                    <OutfitOption data-tool="berry_light">โคมเบอร์รี</OutfitOption>
                   </div>
                 </div>
               </div>
@@ -963,45 +982,19 @@ export default function GamePage() {
                     </span>
                   </div>
                   <div className="custom-options-grid" id="grid-opt-costume">
-                    <button className="custom-opt-btn active" data-costume="none">
-                      ไม่ใส่ (ชุดปกติ)
-                    </button>
-                    <button className="custom-opt-btn" data-costume="banana">
-                      🍌 ชุดกล้วยจอมกวน
-                    </button>
-                    <button className="custom-opt-btn" data-costume="kirito">
-                      ⚔️ คิริโตะ (นักดาบดำ)
-                    </button>
-                    <button className="custom-opt-btn" data-costume="naruto">
-                      🦊 นารูโตะ (นินจาส้ม)
-                    </button>
-                    <button className="custom-opt-btn" data-costume="luffy">
-                      👒 ลูฟี่ (ราชาโจรสลัด)
-                    </button>
-                    <button className="custom-opt-btn" data-costume="goku">
-                      ⚡ โกคู (ซูเปอร์ไซย่า)
-                    </button>
-                    <button className="custom-opt-btn" data-costume="dino">
-                      🦖 ก๊อตจิไดโนเขียว
-                    </button>
-                    <button className="custom-opt-btn" data-costume="cyber">
-                      🤖 หุ่นรบไซเบอร์
-                    </button>
-                    <button className="custom-opt-btn" data-costume="druid">
-                      🦌 มหาดรูอิดพงไพร
-                    </button>
-                    <button className="custom-opt-btn" data-costume="alchemist">
-                      ⚗️ นักเล่นแร่แปรธาตุ
-                    </button>
-                    <button className="custom-opt-btn" data-costume="samurai">
-                      ⛩️ ซามูไรทุ่งรวงทอง
-                    </button>
-                    <button className="custom-opt-btn" data-costume="astronaut">
-                      🚀 นักบินอวกาศ
-                    </button>
-                    <button className="custom-opt-btn" data-costume="reaper">
-                      💀 ยมทูตพฤกษา
-                    </button>
+                    <OutfitOption active data-costume="none">ไม่ใส่ (ชุดปกติ)</OutfitOption>
+                    <OutfitOption data-costume="banana">กล้วยหอมจอมซน</OutfitOption>
+                    <OutfitOption data-costume="kirito">ผู้ส่งสารราตรี</OutfitOption>
+                    <OutfitOption data-costume="naruto">จิ้งจอกสวนชา</OutfitOption>
+                    <OutfitOption data-costume="luffy">กัปตันท่าเมล็ด</OutfitOption>
+                    <OutfitOption data-costume="goku">ผู้พิทักษ์อรุณ</OutfitOption>
+                    <OutfitOption data-costume="dino">ไดโนต้นกล้า</OutfitOption>
+                    <OutfitOption data-costume="cyber">ผู้ช่วยสวนกล</OutfitOption>
+                    <OutfitOption data-costume="druid">เจ้าป่ากิ่งทอง</OutfitOption>
+                    <OutfitOption data-costume="alchemist">นักกลั่นละอองดาว</OutfitOption>
+                    <OutfitOption data-costume="samurai">ซามูไรทุ่งรวงทอง</OutfitOption>
+                    <OutfitOption data-costume="astronaut">นักบินอวกาศ</OutfitOption>
+                    <OutfitOption data-costume="reaper">ผู้เก็บเกี่ยวจันทรา</OutfitOption>
                   </div>
                 </div>
               </div>
@@ -1036,6 +1029,11 @@ export default function GamePage() {
             <div className="cinematic-text" id="cinematic-text"></div>
           </div>
 
+          <div id="hf-story-bar" className="hidden">
+            <div id="hf-story-tag" className="hf-shot-title"></div>
+            <button id="hf-story-skip" type="button" className="hf-story-skip">ข้ามฉาก  [Esc]</button>
+          </div>
+
           {/* MODAL 2: DIALOGUE BOX */}
           <div
             id="dialogue-box"
@@ -1047,6 +1045,7 @@ export default function GamePage() {
             >
               [NPC]
             </div>
+            <canvas id="hf-speaker-art" width="112" height="112" hidden aria-hidden="true" />
             <div className="dialogue-body">
               <div className="dialogue-speaker-tag">
                 <span id="dialogue-speaker-name">ปราชญ์อาวุโส</span>
@@ -1439,6 +1438,8 @@ export default function GamePage() {
 
         {/* CHAPTER 2 CINEMATIC BLACK FADE & TITLE OVERLAY */}
         <div id="chapter-transition-overlay" className="chapter-transition-overlay hidden">
+          <canvas id="hf-chapter-vista" width="480" height="220" aria-hidden="true" />
+          <button id="hf-title-skip" type="button" className="hf-story-skip">ข้ามฉาก  [Esc]</button>
           <div className="chapter-title-card" id="chapter-title-card">
             <div className="chapter-badge-line" id="chapter-transition-badge">CHAPTER II — CORRUPTED FLORA REALM</div>
             <h1 className="chapter-main-heading" id="chapter-transition-title">บทที่ 2</h1>
@@ -1481,19 +1482,19 @@ export default function GamePage() {
         </div>
       </div>
 
-      <Script src="/js/main.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/graphics-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/chapter2-expansion.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/art-backgrounds-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/boss-art-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/cutscene-engine.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/reliability-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/boss-lifelines-and-prologue.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/field-labs.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/chapter3-4-expansion.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/presentation-upgrade.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/learning-guide.js?v=0.99.15-beta" strategy="afterInteractive" />
-      <Script src="/js/field-workshop.js?v=0.99.15-beta" strategy="afterInteractive" />
+      <Script src="/js/main.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/graphics-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/chapter2-expansion.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/art-backgrounds-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/boss-art-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/cutscene-engine.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/reliability-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/boss-lifelines-and-prologue.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/field-labs.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/chapter3-4-expansion.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/presentation-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/learning-guide.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/field-workshop.js?v=0.99.17-beta" strategy="afterInteractive" />
     </>
   );
 }

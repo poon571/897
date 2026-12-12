@@ -19,7 +19,8 @@ function harness(real = false, canvas = false) {
   function element(tag) {
     const classes = new Set(['hidden']);
     const attrs = new Map();
-    const el = { style: {}, children: [], classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x) },
+    const el = { style: {}, children: [], classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x),
+      toggle(x, force = !classes.has(x)) { if (force) classes.add(x); else classes.delete(x); return force; } },
       setAttribute: (k, v) => attrs.set(k, v), getAttribute: k => attrs.get(k),
       append(...items) { for (const item of items) this.appendChild(item); },
       appendChild(item) { this.children.push(item); if (item.id) elements.set(item.id, item); },
@@ -153,9 +154,19 @@ test('victory skip commits once, restores weather, then opens report; replay is 
 });
 test('finale completion and skip both restore four islands; cancellation never unlocks', () => {
   for (const skip of [false, true]) {
-    const { engine: e } = presentation();
+    const { engine: e, advance } = presentation();
     e.triggerCh4BossVictory(10, 'S');
-    if (skip) e._finishIslandRestoration(); else for (let i = 0; i < 720; i++) e.update();
+    if (skip) e._finishIslandRestoration();
+    else {
+      for(let n=0; n<4; n++){
+        advance(n*4800);e.update();
+        assert.equal(e._restoration.island,n);
+        advance(n*4800+4799);e.update();
+        assert.equal(e._restoration.island,n);
+        assert.equal(e.endpoint,undefined);
+      }
+      advance(19200);e.update();
+    }
     assert.equal(e.endpoint, 4);
     assert.equal(Object.keys(e.cutscenesSeen).length, 4);
     assert.equal(e.gameState, 'CREDITS');
@@ -1066,5 +1077,148 @@ test('climbing replaces swinging arms with two separate grips in every frame', (
       positions.add([high[1], high[2], low[1], low[2]].join());
     }
     assert.ok(positions.size >= 4, 'grips must move with the climb');
+  }
+});
+
+test('all wardrobe controls produce distinct layers per category without mutating the saved look', () => {
+  const { c } = harness(false, true);
+  const markup = fs.readFileSync(path.join(root, 'app/game/page.js'), 'utf8');
+  const fields = { hair: 'hairStyle', back: 'backItem' };
+  for (const [key, count] of Object.entries({ hat: 24, hair: 28, shirt: 10, pants: 8, back: 9, tool: 9, costume: 13 })) {
+    const choices = [...markup.matchAll(new RegExp('<OutfitOption[^>]+data-' + key + '="([^"]+)"', 'g'))];
+    assert.equal(choices.length, count);
+    const images = new Set();
+    for (const [, option] of choices) {
+      const custom = Object.freeze({ backItem: 'none', [fields[key] || key]: option });
+      const frame = c.HFCharacterFrame({ gender: 'farmer_f', custom });
+      const rects = frame.getContext('2d').calls.filter(op => op[0] === 'fillRect');
+      assert.ok(rects.length > 20);
+      assert.ok(rects.every(([, x, y, w, h]) => [x, y, w, h].every(Number.isInteger)));
+      images.add(JSON.stringify(rects));
+    }
+    assert.equal(images.size, count, key + ' must have different artwork for every option');
+  }
+});
+
+test('all room panoramas, menu and wardrobe stay within a shared eight-entry cache', () => {
+  const { engine: e } = world();
+  const keys = new Set();
+  for (const [id, room] of Object.entries(e.WORLD_MAP)) {
+    e.currentRoomId = id;
+    e.drawThematicBackground(room.theme);
+    const art = [...e._artBgCache.values()].at(-1);
+    assert.equal(art.skyCanvas.width, 480);
+    assert.equal(art.midCanvas.height, 220);
+    keys.add([...e._artBgCache.keys()].at(-1));
+    assert.ok(e._artBgCache.size <= 8);
+  }
+  assert.equal(keys.size, 41);
+  e.drawMenuScene();
+  e.drawStudioLandscape();
+  const first = e._artBgCache.get('studio');
+  assert.equal(first.height, 270);
+  e.drawStudioLandscape();
+  assert.equal(e._artBgCache.get('studio'), first);
+  assert.equal(e._artBgCache.size, 8);
+});
+
+test('four guardians reuse idle parts and switch frames for enrage, cast, hit and defeat', () => {
+  const { engine: e } = world();
+  const types = ['drawDemonSprite', 'drawFloraArchfiendSprite', 'drawSeasonArchfiendSprite', 'drawOverlordFinalBossSprite'];
+  for (const name of types) {
+    const paint = (state, time) => {
+      e[name](e.ctx, 50, 40, 168, 252, state, time, true);
+      return [...e._bossSpriteCache.values()].at(-1);
+    };
+    e._bossEnraged = false;
+    const idle = paint('idle', 0);
+    assert.ok(idle.parts.some(p => p.name === 'head'));
+    assert.ok(idle.parts.every(p => p.canvas.width === 112 && p.canvas.height === 140));
+    assert.equal(paint('idle', 30), idle);
+    e._bossEnraged = true;
+    assert.notEqual(paint('idle', 50), idle);
+    assert.notEqual(paint('cast', 51), paint('cast', 64));
+    assert.ok(paint('hit', 80).canvas);
+    assert.ok(paint('defeat', 90).canvas);
+    assert.ok(e._bossSpriteCache.size <= 96);
+  }
+});
+
+test('homecoming renders the four populated streets and frees them after replay', () => {
+  const { engine: e, advance } = world();
+  Object.assign(e.player, { name: 'ต้นกล้า', vx: 0, dx: 0 });
+  const original = JSON.stringify(e.player);
+  e.startIslandRestoration(4, null, true);
+  const scene = e._restoration;
+  const lines = new Set();
+  for (const ms of [1080, 3500, 5880, 8300, 10680, 13100, 15480, 17900]) {
+    advance(ms); e.update(); e.draw();
+    assert.equal(scene.bubble.hidden, false);
+    lines.add(scene.bubble.textContent);
+  }
+  assert.equal(lines.size, 8);
+  assert.equal(scene.art.size, 4);
+  advance(18200); e.update(); e.draw();
+  assert.match(scene.caption.textContent, /ต้นกล้า/);
+  assert.equal(scene.bubble.hidden, true);
+  e._finishIslandRestoration();
+  assert.equal(scene.art.size, 0);
+  assert.equal(JSON.stringify(e.player), original);
+  assert.equal(e.gameState, 'PLAYING');
+  assert.equal(Object.keys(e.cutscenesSeen).length, 0);
+});
+
+test('the homecoming score fits four shots, pauses when hidden and stops on skip', async () => {
+  const wav = fs.readFileSync(path.join(root, 'public/audio/homecoming.wav'));
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.readUInt32LE(40), wav.length - 44);
+  assert.equal((wav.length - 44) / wav.readUInt32LE(28), 19.2);
+  const { c, engine: e, advance } = presentation();
+  const cues = [];
+  let stops = 0;
+  c.fetch = async () => ({ ok: true, arrayBuffer: async () => wav });
+  e.sound = {
+    bgmGain: {}, bgmPlaying: true,
+    stopBGM() { this.bgmPlaying = false; }, startBGM() { this.bgmPlaying = true; },
+    ctx: { currentTime: 1, state: 'running', decodeAudioData: async () => ({}),
+      createBufferSource: () => ({ connect() {}, start(...args) { cues.push(args); }, stop() { stops++; }, disconnect() {} }),
+      createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setTargetAtTime() {} }, connect() {}, disconnect() {} })
+    }
+  };
+  e.startIslandRestoration(4, null, true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(cues, [[1, 0, 19.2]]);
+  assert.equal(e.sound.bgmPlaying, false);
+  advance(2500); e.update();
+  c.document.hidden = true; e._restoration.visibility();
+  advance(30000); e.update();
+  assert.equal(e._restoration.elapsed, 2500);
+  c.document.hidden = false; e._restoration.visibility();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(cues[1], [1, 2.5, 16.7]);
+  e._finishIslandRestoration();
+  assert.equal(stops, 2);
+  assert.equal(e.sound.bgmPlaying, true);
+  e.sound.bgmVol = 0;
+  e.startIslandRestoration(4, null, true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(cues.length, 2);
+  e._finishIslandRestoration();
+});
+
+test('only practice or a completed finale can preview Homecoming in the journal', () => {
+  for (const [practice, seen] of [[false, false], [true, false], [false, true]]) {
+    const { engine: e, elements } = presentation();
+    e.isPracticeSession = () => practice;
+    e.cutscenesSeen.purification_4 = seen;
+    e.renderStoryJournal();
+    const buttons = elements.get('hf-restoration-replays')?.children || [];
+    const replay = buttons.find(b => b.textContent.includes('บ้านที่เราปลูก'));
+    assert.equal(!!replay, practice || seen);
+    replay?.onclick();
+    if (replay) assert.equal(e._restoration.replay, true);
+    e._finishIslandRestoration();
+    assert.equal(e.cutscenesSeen.purification_4, seen);
+    assert.equal(e.saves, undefined);
   }
 });

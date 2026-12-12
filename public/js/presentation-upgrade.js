@@ -10,7 +10,6 @@
     const origReport = proto.renderAssessmentReport;
     const origAssessmentModal = proto.toggleAssessmentModal;
     const origJournal = proto.renderStoryJournal;
-    const origCamera = proto._getEffectiveCameraTransform;
     const origSubmit = proto.submitAnswer, origFinishQuiz = proto.finishQuizSession;
     const origSave = proto.saveCurrentSlot, origLoadRoom = proto.loadRoom;
     const origToggleMap = proto.toggleMapUI;
@@ -567,39 +566,141 @@
       this.ctx.restore();
     };
 
+    // Eight beats per island, locked to the score instead of the frame rate.
+    const shotMs = 4800;
+    const islandNames = ["เกาะการเกษตร", "เกาะพืชพรรณ", "เกาะฤดูกาล", "เกาะศัตรูพืช · สมดุลที่กลับคืน"];
+    const returnLines = [
+      ["ปีนี้ข้าวเต็มยุ้งเลย!", "เก็บเมล็ดไว้ปลูกรอบหน้าด้วยนะ"],
+      ["ดูสิ ต้นที่เราปลูกออกดอกแล้ว", "ผึ้งกลับมากันทั้งฝูงเลย"],
+      ["หิมะละลายแล้ว น้ำเต็มคลองเลย", "พรุ่งนี้ไปลงกล้ากันนะ"],
+      ["เต่าทองช่วยดูแลสวนให้เรา", "คืนนี้กินข้าวด้วยกันนะ"]
+    ];
+    const memories = [
+      "ดินที่เคยแตกระแหง เลี้ยงคนทั้งหมู่บ้านได้อีกครั้ง",
+      "ต้นกล้าเล็ก ๆ ที่เราช่วยกันดูแล กลายเป็นร่มเงาให้ทุกคน",
+      "เมื่อรู้จักรอฝนและเก็บน้ำไว้ใช้ ฤดูแล้งก็ผ่านไปได้",
+      "ใต้แสงโคมคืนนี้ มีที่นั่งว่างรอเธออยู่เสมอ"
+    ];
+    let homecomingAudio;
+    function loadHomecoming(sound) {
+      if (!sound?.ctx?.decodeAudioData || !global.fetch) return null;
+      if (!homecomingAudio) {
+        homecomingAudio = global.fetch("/audio/homecoming.wav?v=1")
+          .then(res => { if (!res.ok) throw Error("score unavailable"); return res.arrayBuffer(); })
+          .then(data => sound.ctx.decodeAudioData(data))
+          .catch(() => { homecomingAudio = null; return null; });
+      }
+      return homecomingAudio;
+    }
+    proto.prepareHomecoming = function () { loadHomecoming(this.sound); };
+
+    function stopCue(scene) {
+      const cue = scene.cue;
+      if (!cue) return;
+      scene.cue = null;
+      const now = cue.context.currentTime;
+      cue.gain.gain.cancelScheduledValues(now);
+      cue.gain.gain.setTargetAtTime(0, now, .018);
+      cue.source.stop(now + .09);
+    }
+    async function playCue(engine, scene) {
+      const sound = engine.sound;
+      if (!sound?.bgmGain || !sound.ctx || sound.masterVol === 0 || sound.bgmVol === 0) return;
+      const track = await loadHomecoming(sound);
+      if (!track || engine._restoration !== scene || scene.cue || document.hidden) return;
+      const ac = sound.ctx;
+      const time = Math.max(0, (performance.now()-scene.started)/1000);
+      const duration = scene.durationMs/1000 - time;
+      if (duration < .12 || ac.state === "closed") return;
+      if (scene.resumeMusic && sound.bgmPlaying) sound.stopBGM();
+      const source = ac.createBufferSource(), gain = ac.createGain();
+      source.buffer = track;
+      source.connect(gain); gain.connect(sound.bgmGain);
+      const at = ac.currentTime;
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(.82, at+.06);
+      gain.gain.setValueAtTime(.82, at + Math.max(.07,duration-.48));
+      gain.gain.linearRampToValueAtTime(0, at+duration);
+      const cue = { source, gain, context: ac };
+      scene.cue = cue;
+      source.onended = () => {
+        if (scene.cue === cue) scene.cue = null;
+        source.disconnect(); gain.disconnect();
+      };
+      const offset = scene.chapter===4 ? 0 : (scene.chapter-1)*shotMs/1000;
+      source.start(at, offset+time, duration);
+    }
+
+    function markShot(scene) {
+      const i=scene.chapter===4 ? Math.min(3,Math.floor(scene.elapsed/shotMs)) : scene.chapter-1;
+      const closing=scene.chapter===4 && scene.elapsed>=3.74*shotMs;
+      if(scene.island!==i || scene.closing!==closing) {
+        scene.island=i;
+        scene.closing=closing;
+        scene.title.textContent="0"+(i+1)+"   /   "+islandNames[i];
+        scene.caption.textContent=closing ? "ยินดีต้อนรับกลับบ้าน  "+scene.hero : memories[i];
+        scene.panel.classList.toggle("return-home",closing);
+        scene.panel.setAttribute("data-island",String(i+1));
+      }
+      scene.meter.style.transform="scaleX("+Math.min(1,scene.elapsed/scene.durationMs)+")";
+    }
     proto.startIslandRestoration = function (chapter, onComplete, replay = false) {
       if (this._restoration) return false;
       this._setBossEnrage(false);
-      const reduced = typeof global.matchMedia === "function" && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      this._restoration = { chapter, tick: 0, replay, onComplete, previousState: this.gameState,
-        duration: reduced ? 1 : chapter === 4 ? 720 : 240, cameraX: this.cameraX };
-      this._restoration.hiddenUI = ["hud-top", "admin-quick-bar", "hud-bottom-right", "floating-tags-container"].map((id) => {
-        const el = document.getElementById(id), visibility = el?.style.visibility;
-        if (el) el.style.visibility = "hidden";
-        return { el, visibility };
+      const reduced = Boolean(global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+      const scene=this._restoration = { chapter, replay, onComplete, previousState:this.gameState,
+        reduced, shotMs, durationMs:shotMs*(chapter===4?4:1), elapsed:0, cameraX:this.cameraX,
+        lines:returnLines, hero:this.player?.name || "ผู้กล้า", art:new Map(),
+        started:performance.now(), resumeMusic:Boolean(this.sound?.bgmPlaying) };
+      scene.hiddenUI = ["hud-top","admin-quick-bar","hud-bottom-right","floating-tags-container",
+        "hud-notification-banner","hud-view-mode-toast","dialogue-box","cutscene-hud-bar"].map(id => {
+        const el=document.getElementById(id), visibility=el?.style.visibility;
+        if(el)el.style.visibility="hidden";
+        return {el,visibility};
       });
-      this.gameState = "ISLAND_RESTORATION";
-      if (typeof this.clearHeldInputs === "function") this.clearHeldInputs();
-      const layer = document.createElement("div");
-      layer.id = "hf-restoration-controls";
-      layer.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:140;display:flex;align-items:flex-end;justify-content:center;padding-bottom:52px";
-      const panel = document.createElement("div");
-      panel.style.cssText = "background:#102c2bea;color:#fef3c7;padding:12px 22px;border:2px solid #fde68a;text-align:center;pointer-events:auto";
-      const label = document.createElement("div");
-      label.id = "hf-restoration-caption";
-      label.textContent = chapter === 4 ? "หมู่เกาะทั้งสี่กลับมาอุดมสมบูรณ์" : `เกาะบทที่ ${chapter} กำลังฟื้นคืนชีวิต`;
-      const skip = document.createElement("button");
-      skip.type = "button"; skip.className = "retro-btn-sm";
-      skip.textContent = "ข้ามฉาก [Esc]";
-      skip.onclick = () => this._finishIslandRestoration();
-      panel.append(label, skip); layer.appendChild(panel);
-      (document.getElementById("ui-layer") || document.body).appendChild(layer);
-      this._restorationEscape = (event) => {
-        if (event.code !== "Escape") return;
-        event.preventDefault(); event.stopImmediatePropagation();
+      this.gameState="ISLAND_RESTORATION";
+      this.syncStoryFrame?.();
+      this.clearHeldInputs?.();
+      const panel=scene.panel=document.createElement("div");
+      panel.id="hf-restoration-controls";
+      function add(tag,cls) {
+        const node=document.createElement(tag);
+        node.className=cls;panel.appendChild(node);
+        return node;
+      }
+      scene.title=add("div","hf-shot-title");
+      scene.bubble=add("div","hf-town-line");scene.bubble.hidden=true;
+      scene.caption=add("div","hf-shot-caption");
+      scene.caption.id="hf-restoration-caption";scene.caption.setAttribute("aria-live","polite");
+      scene.meter=add("div","hf-shot-meter");
+      const skip=add("button","hf-shot-skip");
+      skip.type="button";skip.textContent="ข้ามฉาก  [Esc]";
+      skip.onclick=()=>this._finishIslandRestoration();
+      (document.getElementById("ui-layer")||document.body).appendChild(panel);
+      markShot(scene);
+      this._restorationEscape=event=>{
+        if(event.code!=="Escape")return;
+        event.preventDefault();event.stopImmediatePropagation();
         this._finishIslandRestoration();
       };
-      global.addEventListener("keydown", this._restorationEscape, true);
+      global.addEventListener("keydown",this._restorationEscape,true);
+      scene.visibility=()=>{
+        if(document.hidden){
+          scene.pausedAt=performance.now();
+          stopCue(scene);
+        } else if(scene.pausedAt!=null){
+          scene.started+=performance.now()-scene.pausedAt;
+          scene.pausedAt=null;
+          playCue(this,scene);
+        }
+      };
+      if (this.sound && this.sound.masterVol !== 0 && this.sound.bgmVol !== 0 &&
+          (!this.sound.ctx || this.sound.ctx.state === "suspended")) {
+        try { this.sound.init?.(); } catch { /* Audio unavailable, keep the story playing. */ }
+      }
+      document.addEventListener?.("visibilitychange",scene.visibility);
+      if (document.hidden) scene.pausedAt = scene.started;
+      playCue(this,scene);
       return true;
     };
 
@@ -607,6 +708,10 @@
       const scene = this._restoration;
       if (!scene) return;
       this._restoration = null;
+      stopCue(scene);
+      document.removeEventListener?.("visibilitychange",scene.visibility);
+      scene.art.clear();
+      if (!cancelled && scene.resumeMusic && this.sound && !this.sound.bgmPlaying) this.sound.startBGM();
       for (const { el, visibility } of scene.hiddenUI) if (el) el.style.visibility = visibility;
       document.getElementById("hf-restoration-controls")?.remove();
       global.removeEventListener("keydown", this._restorationEscape, true);
@@ -633,15 +738,10 @@
       if (this._atlasUI && this.gameState !== "MAP") this._atlasUI.layer.style.display = "none";
       if (this._restoration) {
         const scene = this._restoration;
-        scene.tick++;
-        const room = this.WORLD_MAP && this.WORLD_MAP[this.currentRoomId];
-        this.cameraX = Math.min(Math.max(0, (room?.width || 960) - 960), scene.cameraX + scene.tick * 0.5);
-        if (scene.chapter === 4) {
-          const c = Math.min(3, Math.floor(scene.tick / (scene.duration / 4)));
-          const caption = document.getElementById("hf-restoration-caption");
-          if (caption) caption.textContent = `เกาะที่ ${c + 1} : ${domains[c]} กลับมาอุดมสมบูรณ์`;
-        }
-        if (scene.tick >= scene.duration) this._finishIslandRestoration();
+        if (scene.pausedAt != null) return;
+        scene.elapsed=Math.min(scene.durationMs,Math.max(0,performance.now()-scene.started));
+        markShot(scene);
+        if (scene.elapsed >= scene.durationMs) this._finishIslandRestoration();
         return;
       }
       const battle = this.gameState === "BOSS_QUIZ" && this.isBossBattleMode;
@@ -655,71 +755,22 @@
       return res;
     };
 
-    proto._getEffectiveCameraTransform = function () {
-      const camera = origCamera.apply(this, arguments);
-      if (this._restoration && this._restoration.chapter !== 4) {
-        camera.zoom = Math.max(camera.zoom || 1, 1 + 0.28 * Math.min(1, this._restoration.tick / 120));
-        camera.active = true;
-      }
-      return camera;
-    };
-
     proto.draw = function () {
       const ctx = this.ctx, scene = this._restoration;
+      if (scene) {
+        if(this._wowOverlay)this._wowOverlay.style.display="none";
+        this.drawHomecoming?.(scene);
+        return;
+      }
       if (this.gameState === "MAP") { if (this._wowOverlay) this._wowOverlay.style.display = "none"; return; }
       ctx.save();
       if ((this._bossEnraged || this._wowShake > 0) && !(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
         const shake = Math.min(5, (this._wowShake || 0) * 0.25 + (this._bossEnraged ? 1 : 0));
         ctx.translate(Math.round(Math.sin(this._visualTick * 2.3) * shake), Math.round(Math.cos(this._visualTick * 1.7) * shake * 0.5));
       }
-      const res = scene?.chapter === 4 ? undefined : origDraw.apply(this, arguments);
+      const res = origDraw.apply(this, arguments);
       ctx.restore();
       this._drawBossImpacts();
-      if (!scene) return res;
-      ctx.save();
-      const t = scene.tick;
-      ctx.fillStyle = `rgba(253,230,138,${0.08 + 0.12 * Math.min(1, t / 120)})`;
-      ctx.fillRect(0, 0, 960, 540);
-      if (scene.chapter === 4) {
-        const island = Math.min(3, Math.floor(t / (scene.duration / 4)));
-        const pan = (t % (scene.duration / 4)) * 0.7;
-        const sky = ["#367d9e", "#4b9cb1", "#7cbfc2", "#a8d9c1", "#d5ebc7"];
-        sky.forEach((color, band) => { ctx.fillStyle = color; ctx.fillRect(0, band * 108, 960, 108); });
-        ctx.fillStyle = "#fff1a8"; ctx.fillRect(732, 64, 64, 64);
-        ctx.fillStyle = "#ffe478"; ctx.fillRect(740, 56, 48, 80);
-        for (let i = 0; i < 8; i++) {
-          const x = Math.round((i * 170 - pan * 0.15 + 1100) % 1200 - 120);
-          ctx.fillStyle = "#e5f3df"; ctx.fillRect(x, 102 + i % 3 * 30, 90, 10);
-          ctx.fillRect(x + 16, 94 + i % 3 * 30, 56, 10);
-          for (let level = 0; level < 8; level++) {
-            ctx.fillStyle = i % 2 ? "#6baf98" : "#78b39c";
-            ctx.fillRect(x + 64 - level * 12, 206 + level * 16, 24 + level * 24, 18);
-          }
-        }
-        for (let i = 0; i < 5; i++) {
-          const x = Math.round(i * 240 - pan);
-          ctx.save(); ctx.translate(x, 324); ctx.scale(3, 3);
-          this.drawFloatingIsland(ctx, 0, 0, 72, 34, { feature: island === 1 ? "greenhouse" : "tree", hasFruit: island === 3,
-            grassColor: "#63b96b", foliageColor: island === 2 ? "#89bd6a" : "#409665" });
-          ctx.restore();
-          ctx.fillStyle = "#a2d9dd"; ctx.fillRect(x + 160, 330, 12, 92);
-          ctx.fillStyle = "#e5f6dc"; ctx.fillRect(x + 164, 330, 4, 100);
-          for (let j = 0; j < 6; j++) {
-            ctx.fillStyle = "#276044"; ctx.fillRect(x + j * 32 + 8, 300, 4, 24);
-            ctx.fillStyle = ["#facc15", "#f9a8d4", "#d9f99d", "#c4b5fd"][island];
-            ctx.fillRect(x + j * 32 + 4, 294 + j % 2 * 6, 12, 8);
-          }
-          this.drawProceduralSprite(ctx, x + 130, 264, 32, 56, i % 2 ? "female" : "male", "idle", t, true, false);
-        }
-      }
-      for (let i = 0; i < 48; i++) {
-        const x = Math.round((i * 83 + t * 1.2) % 980 - 10);
-        const y = Math.round((i * 47 + t * 0.7) % 440);
-        ctx.fillStyle = i % 2 ? "#fbcfe8" : "#fde68a";
-        ctx.fillRect(x, y, 4, 2); ctx.fillRect(x + 2, y + 2, 4, 2);
-      }
-      ctx.fillStyle = "#101923"; ctx.fillRect(0, 0, 960, 34); ctx.fillRect(0, 506, 960, 34);
-      ctx.restore();
       return res;
     };
 
@@ -785,15 +836,17 @@
         }
       }
       if (!root || document.getElementById("hf-restoration-replays")) return res;
+      const practice = Boolean(this.isPracticeSession?.());
+      if (practice || this.cutscenesSeen?.purification_4) this.prepareHomecoming();
       const card = document.createElement("div"); card.id = "hf-restoration-replays";
       const demo = document.createElement("button"); demo.type = "button"; demo.className = "retro-btn-sm";
       demo.textContent = "🎤 Judge Demo Tour";
       demo.onclick = () => { this.toggleStoryJournal(false); this.startJudgeDemoTour(); };
-      if (this.isPracticeSession?.()) card.appendChild(demo);
+      if (practice) card.appendChild(demo);
       for (let c = 1; c <= 4; c++) {
-        if (!this.cutscenesSeen?.[`purification_${c}`]) continue;
+        if (!this.cutscenesSeen?.[`purification_${c}`] && !(practice && c === 4)) continue;
         const button = document.createElement("button"); button.className = "retro-btn-sm";
-        button.textContent = c === 4 ? "ชมฉากฟื้นฟูทั้ง 4 เกาะ" : `ชมการฟื้นฟูเกาะ ${c}`;
+        button.textContent = c === 4 ? "ชมฉากจบ · บ้านที่เราปลูก" : `ชมการฟื้นฟูเกาะ ${c}`;
         button.onclick = () => {
           document.getElementById("modal-story-journal")?.classList.add("hidden");
           this.startIslandRestoration(c, null, true);
@@ -810,6 +863,12 @@
         const preSaved = method === "continueGameInSlot" && typeof this.getSlotData === "function"
           ? this.getSlotData(arguments[0])
           : null;
+        this._endChapterTitle?.(true);
+        this._endStoryTurns=null;
+        this._storyBoss=false;
+        this._storyFrame="";
+        document.getElementById("ui-layer")?.classList.remove("hf-story-frame");
+        document.getElementById("hf-story-bar")?.classList.add("hidden");
         this._closeMasteryChoice?.();
         this._ecosystem = null;
         if (this._judgeDemo) this.stopJudgeDemoTour();

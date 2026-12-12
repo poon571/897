@@ -1,6 +1,6 @@
 {
   "name": "harvest-frontier",
-  "version": "0.99.15-beta",
+  "version": "0.99.17-beta",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",

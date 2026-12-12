@@ -48,8 +48,8 @@
       `<div class="cutscene-letterbox cutscene-letterbox-top" aria-hidden="true"></div>` +
       `<div class="cutscene-letterbox cutscene-letterbox-bottom" aria-hidden="true"></div>` +
       `<div class="cutscene-controls-bar">` +
-      `  <span id="cutscene-scene-tag" class="cutscene-scene-tag">🎬 คัตซีนเนื้อเรื่อง</span>` +
-      `  <button id="btn-cutscene-skip" type="button" class="cutscene-skip-btn" title="ข้ามฉากคัตซีน [Esc]">⏭️ ข้ามฉาก [Esc]</button>` +
+      `  <span id="cutscene-scene-tag" class="cutscene-scene-tag">บันทึกการเดินทาง</span>` +
+      `  <button id="btn-cutscene-skip" type="button" class="cutscene-skip-btn" title="ข้ามฉากคัตซีน [Esc]">ข้ามฉาก  [Esc]</button>` +
       `</div>`;
     uiLayer.appendChild(bar);
     return bar;
@@ -64,7 +64,7 @@
     return {
       ch1_intro: {
         id: "ch1_intro",
-        title: "🌱 บทนำ : ก้าวแรกสู่เกาะการเกษตร",
+        title: "01   /   เมล็ดพันธุ์ในกระเป๋า",
         roomId: "holy_chapel",
         commands: [
           { type: "fade", alpha: 0.9, durationMs: 280 },
@@ -79,8 +79,8 @@
             speaker: heroName,
             icon: "🌱",
             lines: [
-              "เช้าวันใหม่บนเกาะการเกษตรลอยฟ้า... กลิ่นดินและต้นกล้าชวนให้ออกสำรวจแล้ว!",
-              "ลองคุยกับปราชญ์ประจำด่านและทดสอบความรู้ที่โต๊ะวิจัยทั้ง 10 ด่านกันเลย!"
+              "ในกระเป๋าฉันมีเมล็ดข้าวอยู่กำมือเดียว… ถ้าดินตรงนี้ยังมีชีวิต เราน่าจะเริ่มต้นใหม่ได้",
+              "ควันไฟตรงท้ายทุ่งนั่นคงเป็นบ้านคน ลองไปถามปราชญ์ประจำด่านว่าควรเตรียมดินยังไงดีกว่า"
             ]
           },
           { type: "camera", x: 0, speed: 6 }
@@ -88,7 +88,7 @@
       },
       ch1_boss_intro: {
         id: "ch1_boss_intro",
-        title: "👹 เผชิญหน้าปีศาจแห่งความไม่รู้",
+        title: "01   /   ผู้เฝ้าคัมภีร์",
         roomId: "boss_ruins",
         commands: [
           { type: "camera", x: 380, speed: 7 },
@@ -100,17 +100,17 @@
             speaker: "ปีศาจแห่งความไม่รู้ (The Demon of Ignorance)",
             icon: "👹",
             lines: [
-              "ฮ่าๆๆ! เจ้ามนุษย์ผู้ดิ้นรน... เจ้าบุกมาถึงส่วนลึกของแดนล่มสลายนี้เพื่อประชันกับข้าอย่างนั้นรึ?!",
-              "ข้าคือ 'ปีศาจแห่งความไม่รู้' (The Demon of Ignorance)... ความไม่รู้คือต้นตอของดินเสื่อมโทรม โรคพืชระบาด ภัยแล้ง และความอดอยากทั้งปวง!",
-              "คิดหรือว่าภูมิปัญญาการเกษตรพื้นฐานจากทั้ง 10 ด่านของเจ้าจะหยุดยั้งความไม่รู้ได้?",
-              "จงตอบ 10 มหาคำถามประชันปัญญากับข้า... หากเจ้าพ่ายแพ้ แดนกสิกรรมจะล่มสลายตลอดกาล!"
+              "ข้าเฝ้าคัมภีร์เล่มนี้มานานเท่าที่ผืนดินเบื้องล่างแห้งแล้ง",
+              "ชาวบ้านเคยเชื่อว่าแค่หว่านเมล็ดลงไป ฝนก็จะจัดการทุกอย่างเอง แล้วดูทุ่งของพวกเขาตอนนี้สิ",
+              "เจ้าผ่านมาสิบด่านแล้ว ลองบอกข้าทีว่าชาวนาจะทำอย่างไรให้ดินกลับมาเลี้ยงคนได้",
+              "สิบคำถาม ตอบถูกอย่างน้อยหกข้อ แล้วข้าจะคืนคัมภีร์ให้หมู่บ้าน"
             ]
           }
         ]
       },
       ch1_boss_victory: {
         id: "ch1_boss_victory",
-        title: "✨ ชัยชนะเหนือแดนล่มสลาย & เปิดประตูบทที่ 2",
+        title: "01   /   เมื่อดินหายใจอีกครั้ง",
         roomId: "boss_ruins",
         commands: [
           { type: "camera", x: 350, speed: 7 },
@@ -121,9 +121,9 @@
             speaker: "ปีศาจแห่งความไม่รู้ (The Demon of Ignorance)",
             icon: "👹",
             lines: [
-              `ชิ...! ตอบถูกถึง ${score} จาก 10 ข้อ (เกรด ${grade}) เชียวรึ?! ยอมรับก็ได้ว่าเจ้าพอมีกึ๋นและภูมิปัญญาการเกษตรติดตัวอยู่บ้าง ไม่ได้โง่เขลาเบาปัญญาเหมือนพวกชาวบ้านพวกนั้น!`,
-              "แต่อย่าเพิ่งเหลิงได้ใจไปหน่อยเลยเจ้ามนุษย์! 'เกาะการเกษตร (บทที่ 1)' แห่งนี้เป็นเพียงแค่จุดเริ่มต้นเท่านั้น... บัดนี้คำสาปของข้าได้กัดกร่อน 'เกาะพืชพรรณ (บทที่ 2)' และ 'เกาะฤดูกาล (บทที่ 3)' จนพังพินาศไปหมดแล้ว!",
-              "ข้าได้ทิ้งขุนพลเอก 'อสูรพฤกษาต้องสาป' ให้เฝ้าด่านที่ 10 ของเกาะพืชพรรณไว้ ส่วนข้าจะหนีไปรอขยี้เจ้าอยู่ที่เกาะสุดท้าย — 'บทที่ 4 : เกาะแห่งศัตรูพืช'! ถ้าแน่จริงก็ก้าวผ่านประตูมิติด้านขวาตามข้ามาสิ ฮ่าๆๆๆ!"
+              `เจ้าตอบถูก ${score} จาก 10 ข้อ ได้เกรด ${grade}… ข้ายอมรับว่าคัมภีร์เล่มนี้อยู่ในมือเจ้าจะมีประโยชน์กว่า`,
+              "ฟังสิ… น้ำไหลเข้าร่องนาแล้ว เสียงนั้นหายไปจากที่นี่นานเหลือเกิน",
+              "แต่ต้นไม้บนเกาะพืชพรรณยังถูกเถาวัลย์ทมิฬรัดไว้ ถ้าเจ้าอยากช่วยพวกเขา จงผ่านประตูทางขวาไป"
             ]
           }
         ]
@@ -232,6 +232,30 @@
     proto.openDialogue = function (speaker, text, icon) {
       this._initCutsceneDirector();
       const res = typeof origOpenDialogue === "function" ? origOpenDialogue.apply(this, arguments) : undefined;
+      const hero=speaker===this.player?.name || speaker==="ผู้กล้า";
+      this._storyBoss=!hero && /จอมมาร|ราชัน|อสูร|ปีศาจ|บอส/.test(speaker||"");
+      const portrait=document.getElementById("hf-speaker-art");
+      const face=portrait?.getContext?.("2d");
+      if(face){
+        const ch=this._prologueState?.active ? this._prologueState.chapter : this.WORLD_MAP?.[this.currentRoomId]?.chapter || 1;
+        const method=["drawDemonSprite","drawFloraArchfiendSprite","drawSeasonArchfiendSprite","drawOverlordFinalBossSprite"][ch-1];
+        face.clearRect(0,0,112,112);
+        face.imageSmoothingEnabled=false;
+        portrait.hidden=true;
+        if(hero && global.HFCharacterFrame){
+          const sprite=global.HFCharacterFrame({gender:this.player?.gender,custom:this.player?.custom||{}});
+          if(sprite){face.drawImage(sprite,12,7,42,42,0,0,112,112);portrait.hidden=false;}
+        }else if(this._storyBoss && this[method]){
+          // Use a separate motion clock so a portrait cannot restart a combat pose.
+          const actor=Object.create(this);
+          actor._bossArtMotion=new Map();
+          actor._bossArtClock=null;
+          actor.settings={particles:false};
+          actor.bossHitTimer=actor.bossCastTimer=actor.bossDefeatAnim=0;
+          actor[method](face,-4,24,120,180,"idle",0,true);
+          portrait.hidden=false;
+        }
+      }
       if (this.dialogueLines && this.dialogueLines.length > 0) {
         this._setTypewriterLine(this.dialogueLines[0]);
       }
@@ -359,8 +383,10 @@
           this.cameraX = Math.max(0, Math.round(cmd.x || 0));
           this._stepCutsceneDirector();
         } else {
+          cd.camStart = this.cameraX || 0;
           cd.targetCamX = Math.max(0, Math.round(cmd.x || 0));
-          cd.camSpeed = cmd.speed || 5;
+          cd.panMs = Math.min(1200,Math.max(480, Math.abs(cd.targetCamX-cd.camStart)*16.67/(cmd.speed||5)));
+          cd.panTime = 0;
         }
       } else if (cmd.type === "moveActor") {
         if (cmd.target === "player" && this.player) {
@@ -425,14 +451,10 @@
         cd.waitMs -= dtMs;
         if (cd.waitMs <= 0) this._stepCutsceneDirector();
       } else if (cmd.type === "camera") {
-        const diff = cd.targetCamX - (this.cameraX || 0);
-        const step = (cd.camSpeed || 5) * (dtMs / 16.67);
-        if (Math.abs(diff) <= step) {
-          this.cameraX = cd.targetCamX;
-          this._stepCutsceneDirector();
-        } else {
-          this.cameraX += Math.sign(diff) * step;
-        }
+        cd.panTime += dtMs;
+        const t=Math.min(1,cd.panTime/cd.panMs);
+        this.cameraX=cd.camStart+(cd.targetCamX-cd.camStart)*t*t*(3-2*t);
+        if(t===1)this._stepCutsceneDirector();
       } else if (cmd.type === "moveActor" && this.player) {
         const diff = cd.actorTargetX - this.player.x;
         const step = (cd.actorSpeed || 3) * (dtMs / 16.67);

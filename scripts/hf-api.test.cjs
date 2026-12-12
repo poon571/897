@@ -568,3 +568,12 @@ test('email-like account names are private on the public board and visible to a 
   assert.equal(res.status, 200);
   assert.equal((await res.json()).scores[0].username, 'private@example.test');
 });
+
+test('new wardrobe items survive a public score snapshot without exposing unrelated fields', async t => {
+  const f = boardFixture(t);
+  const custom = { hat: 'mushroom', hairStyle: 'braidcrown', backItem: 'bloom_pack', tool: 'berry_light' };
+  const result = await f.post({ player_name: 'มะลิ', score: 750, trophy: 'Gold',
+    appearance: { gender: 'farmer_f', custom: { ...custom, privateField: 'ignore' } } });
+  assert.equal(result.status, 201);
+  assert.deepEqual((await f.read())[0].appearance.custom, custom);
+});
