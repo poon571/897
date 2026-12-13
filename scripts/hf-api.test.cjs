@@ -577,3 +577,59 @@ test('new wardrobe items survive a public score snapshot without exposing unrela
   assert.equal(result.status, 201);
   assert.deepEqual((await f.read())[0].appearance.custom, custom);
 });
+
+test('slot sync accepts newer saves only, isolates owners and respects local deletions', async () => {
+  const { mergeCloudWithLocalSlots } = await import('../lib/slot-sync.mjs');
+  const records = new Map();
+  const storage = {getItem: key => records.get(key),setItem: (key,value) => records.set(key,value),removeItem: key => records.delete(key)};
+  const slot = (id, ms) => ({ userId:id, updatedAt:new Date(ms).toISOString(), player:{name:"Rice"}, totalScore:ms });
+  const merge = rows => mergeCloudWithLocalSlots(42, rows, storage);
+  assert.equal(merge({1:slot(42,200),2:slot(11,300)})[1].totalScore,200);
+  assert.equal(merge({1:slot(42,100)})[1].totalScore,200);
+  assert.equal(merge({2:slot(11,300)})[2],null);
+  const key = "harvest_frontier_u_42_save_slot_1";
+  storage.removeItem(key);
+  storage.setItem(key+'__deleted_at','400');
+  assert.equal(merge({1:slot(42,350)})[1],null);
+  assert.equal(merge({1:slot(42,450)})[1].totalScore,450);
+  assert.equal(storage.getItem(key+'__deleted_at'),undefined);
+});
+
+test('slot requests from a previous account cannot overwrite or delete the current one',async () => {
+  let calls=0;
+  const slots = route('save-slots',session,async () => { calls++; });
+  assert.equal((await slots.PUT(request('save-slots','PUT',{slotId:1,slotData:{userId:9911}}))).status,409);
+  assert.equal((await slots.DELETE(request('save-slots?slot=1&userId=9911','DELETE'))).status,409);
+  assert.equal(calls,0);
+});
+
+test('historical outfits only follow a single unambiguous look from this player’s other runs', async t => {
+  const f = boardFixture(t);
+  f.db.exec("INSERT INTO player_scores (user_id,player_name,score,trophy) VALUES (42,'Fern',800,'Gold'),(NULL,'Fern',650,'Gold')");
+  const add = hat => f.post({player_name:'Fern',score:500,trophy:'Gold',appearance:{gender:'farmer_f',custom:{hat}}});
+  await add('lotus_pin');
+  let list = await f.read();
+  assert.equal(list[0].source,'reference');
+  assert.equal(list[0].appearance.custom.hat,'lotus_pin');
+  assert.equal(list[1].appearance,null);
+  await add('straw');
+  list=await f.read();
+  assert.equal(list[0].source,'default');
+  assert.equal(list[0].appearance,null);
+  assert.equal(list[2].source,'score');
+});
+
+test('stale cloud writes report a conflict and invalid timestamps are rejected', async () => {
+  let writes = 0;
+  const endpoint = route('save-slots', session, async sql => {
+    if (sql.includes('INSERT INTO')) {
+      writes++;
+      assert.match(sql,/EXCLUDED\.slot_data->>'updatedAt'/);
+    }
+    return {rows:[]};
+  });
+  const save = updatedAt => endpoint.PUT(request('save-slots', 'PUT', {slotId:1,slotData:{updatedAt}}));
+  assert.equal((await save("bad-date")).status,400);
+  assert.equal((await save("2026-12-12T05:30:00.000Z")).status,409);
+  assert.equal(writes,1);
+});

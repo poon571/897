@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Gamepad2, ArrowDown } from "lucide-react";
 import styles from "../../styles/landing.module.css";
 
 export default function HeroButtons() {
@@ -37,28 +38,15 @@ export default function HeroButtons() {
     );
   }
 
-  if (user) {
-    return (
-      <div className={styles.heroButtons}>
-        <Link href="/game" className={styles.btnPlay} id="start-game-btn">
-          <span className={styles.btnPlayIcon}>🎮</span>
-          <span>เริ่มเล่นเกม</span>
-          <span className={styles.btnPlayArrow}>→</span>
-        </Link>
-        <a href="#about" className={styles.btnSecondary}>
-          📖 เรียนรู้เพิ่มเติม
-        </a>
-      </div>
-    );
-  }
-
   return (
     <div className={styles.heroButtons}>
-      <Link href="/auth/register" className={styles.btnPrimary} id="hero-register-btn">
-        🚀 เริ่มต้นผจญภัย
+      <Link href={user ? "/game" : "/auth/register"} className={styles.btnPrimary}
+        id={user ? "start-game-btn" : "hero-register-btn"}>
+        <Gamepad2 size={23} aria-hidden="true" />
+        {user ? "เริ่มเล่นเกม" : "เริ่มต้นผจญภัย"}
       </Link>
       <a href="#about" className={styles.btnSecondary}>
-        📖 เรียนรู้เพิ่มเติม
+        รู้จักเกม <ArrowDown size={17} aria-hidden="true" />
       </a>
     </div>
   );

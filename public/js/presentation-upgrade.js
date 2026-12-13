@@ -26,7 +26,7 @@
         quizScore: isMastery ? null : qScore,
         mastery: isMastery,
         grade: g,
-        bossScore: Number(engine.totalScore) || ((qScore || 0) * 100),
+        bossScore: Number(engine.totalScore) || 0,
         trophy: isMastery
           ? `โค่นบอสบทที่ ${ch} ตั้งแต่เปิดบท (${qScore !== null ? `${qScore}/10 - ` : ""}เกรด ${g})`
           : `พิชิตบทที่ ${ch}${qScore !== null ? ` (${qScore}/10 - เกรด ${g})` : ""}`,
@@ -266,10 +266,55 @@
       if (!correct) this.bossCastTimer = Math.max(54, this.bossCastTimer || 0);
     };
 
+    // Store only points earned under the new rules. Unattributed legacy totals stay intact.
+    proto.awardChapterPoints = function (key, points) {
+      if (this._judgeDemo || this.isPracticeSession?.() || this.minigamesCompleted?.[key]) return;
+      this.earnedPoints ||= {};
+      if (this.earnedPoints[key]) return;
+      this.earnedPoints[key] = points;
+      this.totalScore = (Number(this.totalScore) || 0) + points;
+    };
+
+    proto.clearChapterPoints = function (chapter) {
+      for (const [key, points] of Object.entries(this.earnedPoints || {})) {
+        if (!key.startsWith("ch" + chapter + "_")) continue;
+        this.totalScore = Math.max(0, (Number(this.totalScore) || 0) - points);
+        delete this.earnedPoints[key];
+      }
+    };
+
+    // Chapter 1 originally saved only when the result card was dismissed.
+    const checkSoil = proto.checkCh1Minigame;
+    proto.checkCh1Minigame = function () {
+      const puzzle = this.ch1Mg;
+      if (!puzzle?.active) return;
+      const result = checkSoil.apply(this, arguments);
+      if (!puzzle.active) {
+        const key = "ch1_" + puzzle.stageNum;
+        this.awardChapterPoints(key, 120);
+        this.minigamesCompleted ||= {};
+        this.minigamesCompleted[key] = true;
+        this.saveCurrentSlot();
+      }
+      return result;
+    };
+
+    const showCredits = proto.showEndCredits;
+    if (showCredits) proto.showEndCredits = function () {
+      const result = showCredits.apply(this, arguments);
+      const label = document.getElementById("credits-score-value");
+      if (label) label.innerText = (this.totalScore || 0).toLocaleString() + " แต้ม";
+      return result;
+    };
+
     proto.submitAnswer = function () {
       const accepted = this.gameState === "BOSS_QUIZ" && this.isBossBattleMode && !this.isSubmittingQuizAnswer;
       const score = this.bossQuizScore || 0, hp = this.bossHp || 0;
+      // Keep combo feedback but settle points only once, after a passing post-test.
+      const before = this.totalScore;
+      const boss = this.isBossBattleMode;
       const res = origSubmit.apply(this, arguments);
+      if (boss) this.totalScore = before;
       if (accepted && this.isSubmittingQuizAnswer) {
         this._bossCombatFx = [];
         this.spawnBossImpact((this.bossQuizScore || 0) > score, Math.max(0, hp - (this.bossHp || 0)));
@@ -346,7 +391,7 @@
 
     proto.startJudgeDemoTour = function () {
       if (!this.isPracticeSession?.() || this._judgeDemo || !["PLAYING", "MAP", "MAIN_MENU"].includes(this.gameState)) return false;
-      const fields = ["currentRoomId", "cameraX", "totalScore", "roomsDiscovered", "inventory", "bossHp", "chapter2Unlocked", "chapter3Unlocked", "chapter4Unlocked", "minigamesCompleted", "assessmentStats", "cutscenesSeen", "chapterRecords", "player", "entities", "npcAppearances", "bossConfronted", "activeBossChapter", "isBossBattleMode", "bossQuizScore", "currentQuestionIdx", "quizQuestionDurationSec", "bossRetryAttempt", "selectedMapRoomId", "_userCameraZoomCurrent", "_userCameraZoomTarget"];
+      const fields = ["earnedPoints", "currentRoomId", "cameraX", "totalScore", "roomsDiscovered", "inventory", "bossHp", "chapter2Unlocked", "chapter3Unlocked", "chapter4Unlocked", "minigamesCompleted", "assessmentStats", "cutscenesSeen", "chapterRecords", "player", "entities", "npcAppearances", "bossConfronted", "activeBossChapter", "isBossBattleMode", "bossQuizScore", "currentQuestionIdx", "quizQuestionDurationSec", "bossRetryAttempt", "selectedMapRoomId", "_userCameraZoomCurrent", "_userCameraZoomTarget"];
       const snapshot = {};
       fields.forEach(key => { snapshot[key] = this[key] === undefined ? undefined : JSON.parse(JSON.stringify(this[key])); });
       const ui = {};
@@ -436,6 +481,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         parsed.bossResetPending = this.bossResetPending || null;
+        parsed.earnedPoints = this.earnedPoints || {};
         // A prologue is staged in the boss room. Resume the lesson at its actual entrance.
         const prologue = this._prologueState;
         if (prologue?.active && !this.assessmentStats?.chapters?.[prologue.chapter]?.skippedByMastery) {
@@ -453,13 +499,7 @@
         global.localStorage.removeItem(`${key}__deleted_at`);
         global.localStorage.setItem(key, JSON.stringify(parsed));
 
-        if (this.currentUser?.id && typeof global.fetch === "function") {
-          global.fetch("/api/save-slots", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ slotId: this.currentSaveSlot, slotData: parsed })
-          }).catch(() => {});
-        }
+        this.queueSlotWrite?.(this.currentSaveSlot, parsed);
       } catch {}
     };
 
@@ -486,14 +526,18 @@
             global.localStorage.setItem(`${key}__deleted_at`, String(Date.now()));
           } catch {}
         }
-        if (this.currentUser?.id && typeof global.fetch === "function") {
-          global.fetch(`/api/save-slots?slot=${encodeURIComponent(slotId)}`, { method: "DELETE" }).catch(() => {});
-        }
+        this.queueSlotWrite?.(slotId, null);
         return res;
       };
     }
     proto.finishQuizSession = function () {
-      if (!this._judgeDemo) return origFinishQuiz.apply(this, arguments);
+      if (!this._judgeDemo) {
+        const correct = this.bossQuizScore;
+        if (this.isBossBattleMode && !this.isProloguePreTest && Number.isInteger(correct) && correct >= 6 && correct <= 10) {
+          this.awardChapterPoints("ch" + (this.activeBossChapter || 1) + "_boss", correct * 100);
+        }
+        return origFinishQuiz.apply(this, arguments);
+      }
       this._clearJudgeDemoStage(); this.advanceJudgeDemo(1);
     };
     proto.loadRoom = function () {
@@ -708,6 +752,7 @@
       const scene = this._restoration;
       if (!scene) return;
       this._restoration = null;
+      this.stopCharacterVoice?.();
       stopCue(scene);
       document.removeEventListener?.("visibilitychange",scene.visibility);
       scene.art.clear();
@@ -730,6 +775,10 @@
     };
 
     proto.update = function () {
+      if (this.touchControls) {
+        const hide = this.gameState !== "PLAYING" || Boolean(this._judgeDemo);
+        if (this.touchControls.hidden !== hide) this.touchControls.hidden = hide;
+      }
       this._visualTick = (this._visualTick || 0) + 1;
       if (this._wowShake > 0) this._wowShake--;
       if (this._wowFx) this._wowFx = this._wowFx.filter(fx => ++fx.age < fx.life);
@@ -903,6 +952,7 @@
         finally { this._restoringSlot = wasRestoring; }
         if (method === "resetGameProgressState") {
           this.bossResetPending = null;
+          this.earnedPoints = {};
           this.chapterRecords = { 1: null, 2: null, 3: null, 4: null };
           if (this.minigamesCompleted) {
             this.minigamesCompleted.ch1_boss = false;
@@ -919,6 +969,9 @@
             }
             this.cutscenesSeen = Object.assign({}, this.cutscenesSeen || {}, preSaved.cutscenesSeen || {});
             this.chapterRecords = Object.assign({ 1: null, 2: null, 3: null, 4: null }, preSaved.chapterRecords || {});
+            this.earnedPoints = Object.fromEntries(Object.entries(preSaved.earnedPoints || {}).filter(
+              ([key, points]) => /^ch[1-4]_(?:[1-9]|10|boss)$/.test(key) && Number.isInteger(points) && points > 0 && points <= 1000
+            ));
             const pending = preSaved.bossResetPending;
             if ([1, 2, 3, 4].includes(pending)) this.resetChapterToStart(pending);
             else this.saveCurrentSlot();

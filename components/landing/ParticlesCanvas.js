@@ -7,7 +7,7 @@ export default function ParticlesCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = canvas.getContext('2d');
     let particles = [];
@@ -88,5 +88,5 @@ export default function ParticlesCanvas() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className={styles.particlesCanvas}></canvas>;
+  return <canvas aria-hidden="true" ref={canvasRef} className={styles.particlesCanvas}></canvas>;
 }

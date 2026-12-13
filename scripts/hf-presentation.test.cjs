@@ -396,9 +396,11 @@ test('winning the rematch clears pending reset, keeps the best real post-test an
   assert.equal(e.savedPending, null);
   const row = e.assessmentStats.chapters[3];
   assert.equal(row.postTest, 6);
+  assert.equal(e.totalScore, 600);
   e.bossQuizScore = 10; e.finishQuizSession();
   e.bossQuizScore = 7; e.finishQuizSession();
   assert.equal(row.postTest, 10);
+  assert.equal(e.totalScore, 600, 'Repeated victory callbacks cannot duplicate the award');
   assert.equal(row.bestRank, 'S+');
 });
 
@@ -414,6 +416,7 @@ test('mastery requires an explicit 8+ choice, creates no fake pair, and old copi
     e.isProloguePreTest = true;
     e.prologueChapter = ch;
     e.bossQuizScore = score;
+    e.totalScore = 300;
     e._prologueState = { chapter: ch, active: true };
     e.finishQuizSession();
     const row = e.assessmentStats.chapters[ch];
@@ -422,6 +425,7 @@ test('mastery requires an explicit 8+ choice, creates no fake pair, and old copi
     assert.equal(e._masteryChoice != null, score >= 8);
     assert.equal(e.chapterRecords?.[ch], undefined);
     e.chooseMastery(skip);
+    assert.equal(e.totalScore, 300);
     assert.equal(row.skippedByMastery, skip && score >= 8);
     if (skip && score >= 8) {
       assert.equal(e.chapterRecords[ch].quizScore, null);
@@ -483,6 +487,7 @@ test('all 18 experiments reject defaults, accept a solution, and complete once w
   assert.equal(labs.size, 7);
   assert.equal(results, 18);
   assert.equal(saves, 18);
+  assert.equal(e.totalScore, 18 * 120);
 });
 
 test('the world reacts once to each new plot, carries growth across rooms and respects reduced motion', () => {
@@ -505,7 +510,7 @@ test('the world reacts once to each new plot, carries growth across rooms and re
   }
 });
 
-test('reload after a loss writes only the reset slot, retains measured results and isolates other slots', () => {
+test('reload after a loss writes only the reset slot, retains measured results and isolates other slots', async () => {
   for (const ch of [1, 2, 3, 4]) {
     const { engine: e, c, nodes } = campaign(ch);
     const store = new Map(), uploads = [];
@@ -513,7 +518,10 @@ test('reload after a loss writes only the reset slot, retains measured results a
       getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v),
       removeItem: k => store.delete(k)
     };
-    c.fetch = (_, req) => { uploads.push(JSON.parse(req.body).slotData); return Promise.resolve(); };
+    c.AbortSignal = AbortSignal;
+    vm.runInContext(fs.readFileSync(path.join(root, 'lib/slot-sync.mjs'), 'utf8').replace(/^export /gm, ''), c);
+    c.installGameSlots(c.TerraQuestSuperEngine.prototype);
+    c.fetch = async (_, req) => { uploads.push(JSON.parse(req.body).slotData); return { ok: true, json: async () => ({ok: true}) }; };
     delete e.saveCurrentSlot;
     Object.assign(e, { currentSaveSlot: 2, currentUser: { id: 1 }, bossQuizScore: 3,
       sound: { playCoin() {}, startBGM() {}, playWrong() {} },
@@ -521,12 +529,17 @@ test('reload after a loss writes only the reset slot, retains measured results a
     const untouched = e.getSaveSlotKey(1);
     store.set(untouched, '{"old":true}');
     e._ensureAssessmentStats().chapters[ch].preTest = 0;
+    e.earnedPoints = { ["ch"+ch+"_1"]: 120 };
+    e.totalScore = 550;
     e.finishQuizSession();
     assert.equal(e.getSlotData(2).bossResetPending, ch);
+    await new Promise(resolve => setImmediate(resolve));
     uploads.length = 0;
     e.continueGameInSlot(2);
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(uploads.length, 1);
     const saved = e.getSlotData(2);
+    assert.equal(saved.totalScore, 430);
     assert.equal(saved.bossResetPending, null);
     assert.equal(saved.currentRoomId, nodes[0].id);
     assert.equal(saved.assessmentStats.chapters[ch].preTest, 0);
@@ -1220,5 +1233,121 @@ test('only practice or a completed finale can preview Homecoming in the journal'
     e._finishIslandRestoration();
     assert.equal(e.cutscenesSeen.purification_4, seen);
     assert.equal(e.saves, undefined);
+  }
+});
+
+test('chapter 2 has ten reachable review stations with two questions each', () => {
+  const {engine: e, c} = world();
+  const trials = c.TerraQuestSuperEngine.CH2_ROOM_TRIALS;
+  for (let i = 1; i <= 10; i++) {
+    const id = 'ch2_stage_' + i;
+    const room = e.WORLD_MAP[id];
+    const stations = room.entities.filter(ent => ent.type === 'altar');
+    assert.equal(stations.length, 1, id);
+    assert.ok(stations[0].x < room.width - 100);
+    assert.ok(trials[id].questions.length >= 2);
+    for (const q of trials[id].questions) {
+      assert.equal(new Set(q.options).size, 4);
+      assert.ok(q.exp && q.options[q.correct]);
+    }
+  }
+});
+
+test('chapter 1 awards once before leaving the results card, and wrong mixtures earn nothing', () => {
+  const {engine: e} = world();
+  e.totalScore = 80;
+  const done = [];
+  e.showMinigameResult = () => {};
+  e.saveCurrentSlot = () => done.push([e.totalScore,e.minigamesCompleted.ch1_1]);
+  e.updateCh1MinigameStatus = () => ({ok:false});
+  e.showToastFeedback = () => {};
+  e.ch1Mg = {stageNum:1, active:true, spec:{}};
+  e.checkCh1Minigame();
+  assert.equal(done.length, 0);
+  e.updateCh1MinigameStatus = () => ({ok:true});
+  e.checkCh1Minigame();
+  assert.deepEqual(done, [[200,true]]);
+  e.ch1Mg.active = true;
+  e.checkCh1Minigame();
+  assert.equal(e.totalScore, 200);
+});
+
+test('chapter resets remove only that chapter’s points, also after reloading the loss', () => {
+  for(const ch of [1,2,3,4]) {
+    const {engine: e} = campaign(ch);
+    e.totalScore = 530;
+    const key = 'ch'+ch+'_1';
+    e.minigamesCompleted[key] = false;
+    e.awardChapterPoints(key,120);
+    e.awardChapterPoints(key,120);
+    assert.equal(e.totalScore,650);
+    e.minigamesCompleted[key] = true;
+    e.resetChapterToStart(ch);
+    assert.equal(e.totalScore,530);
+    assert.equal(e.earnedPoints[key],undefined);
+    e.awardChapterPoints(key,120);
+    assert.equal(e.totalScore,650);
+  }
+});
+
+test('practice and failed attempts give no ranking points', () => {
+  const {engine:e} = campaign(3);
+  e.totalScore = 170;
+  e.bossQuizScore = 5;
+  e.finishQuizSession();
+  assert.equal(e.totalScore,170);
+  e.isPracticeSession = () => true;
+  e.bossQuizScore = 10;
+  e.awardChapterPoints('ch4_2',120);
+  e.finishQuizSession();
+  assert.equal(e.totalScore,170);
+});
+
+test('opening the game reads the account cloud slots before rendering on a new device', async () => {
+  const { engine:e, c, elements } = world();
+  const calls = [], store = new Map();
+  c.AbortSignal = AbortSignal;
+  c.localStorage = { getItem:k=>store.get(k), setItem:(k,v)=>store.set(k,v), removeItem:k=>store.delete(k) };
+  c.fetch = async (url) => {
+    calls.push(url);
+    const data = url === '/api/me' ? {user:{id:77,username:'Farmer'}} :
+      {userId:77, slots:{1:{userId:77,slotId:1,player:{name:'ข้าว'},totalScore:270}}};
+    return {ok:true, json:async()=>data};
+  };
+  for (const id of ['modal-save-slots','save-slots-container','save-slots-account-badge']) {
+    const el=c.document.createElement('div');
+    el.replaceChildren=()=>{};
+    el.querySelector=()=>el;
+    elements.set(id,el);
+  }
+  let displayed;
+  e.sound={playCoin(){}};
+  e.renderSaveSlots=()=>{displayed=e.getSlotData(1)};
+  vm.runInContext(fs.readFileSync(path.join(root,'lib/slot-sync.mjs'),'utf8').replace(/^export /gm,''),c);
+  c.installGameSlots(c.TerraQuestSuperEngine.prototype);
+  await e.openSaveSlotsModal();
+  assert.deepEqual(calls,['/api/me','/api/save-slots']);
+  assert.equal(displayed.totalScore,270);
+  assert.equal(displayed.player.name,'ข้าว');
+  assert.equal(store.has('harvest_frontier_guest_save_slot_1'),false);
+});
+
+test('altar review button is wired into the actual game page and every new chapter 2 trial', () => {
+  assert.match(fs.readFileSync(path.join(root,'app/game/page.js'),'utf8'),/id="btn-altar-start-quiz"/);
+  const {engine:e,c,elements}=world();
+  for(const id of ['modal-altar-trial','altar-trial-title','altar-trial-icon','altar-trial-name','altar-trial-topic','altar-trial-desc','btn-altar-start-quiz']) {
+    elements.set(id,c.document.createElement('div'));
+  }
+  e.sound={playCorrect(){}};
+  e.keys={};
+  e.loadQuestion=()=>{};
+  for(const n of [2,4,6,8]) {
+    e.currentRoomId='ch2_stage_'+n;
+    e.openAltarTrial(e.WORLD_MAP[e.currentRoomId].entities.find(x=>x.type==='altar'));
+    assert.equal(elements.get('btn-altar-start-quiz').hidden,false);
+    e.startAltarQuiz();
+    assert.equal(e.isBossBattleMode,false);
+    assert.equal(e.activeQuizQuestions.length,2);
+    assert.equal(e.currentQuizTopic,c.TerraQuestSuperEngine.CH2_ROOM_TRIALS[e.currentRoomId].topic);
   }
 });

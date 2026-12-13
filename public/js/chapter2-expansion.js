@@ -310,6 +310,25 @@
           }
         ]
       },
+      ch2_stage_2: {
+        title: "แท่นศิลาผักในแปลง (ด่าน 2-2)",
+        topic: CH2_STAGE_META[2].shortNameTh,
+        icon: "🥬",
+        questions: [
+          {
+            q: "ถ้าจัดกลุ่มตามส่วนที่กิน ผักคู่ไหนควรอยู่แปลงเดียวกัน?",
+            options: ["คะน้ากับแครอท","พริกกับมะเขือเทศ","ผักบุ้งกับไชเท้า","ไชเท้ากับมะเขือเทศ"],
+            correct: 1,
+            exp: "พริกและมะเขือเทศเป็นผักกินผล ส่วนคะน้าและผักบุ้งเป็นผักกินใบ"
+          },
+          {
+            q: "ใบคะน้าเบียดกันจนกลางแปลงชื้นนาน ควรแก้ที่จุดใดก่อน?",
+            options: ["เพิ่มปุ๋ยให้ใบแผ่กว้าง","เพิ่มน้ำให้ทั่วพุ่มใบ","ขึงสแลนบังแดดทั้งวัน","ถอนแยกให้มีช่องว่าง"],
+            correct: 3,
+            exp: "การเว้นระยะช่วยให้ลมผ่านและแสงส่องถึงใบด้านใน ลดการสะสมความชื้น"
+          }
+        ]
+      },
       ch2_stage_3: {
         title: "แท่นศิลาผักสวนครัว & แสงแดด (ด่าน 2-2 ถึง 2-3)",
         topic: "ประเภทผัก ระยะปลูก และความต้องการแสง",
@@ -330,6 +349,25 @@
             ],
             correct: 0,
             exp: "การเว้นระยะปลูกที่พอดีช่วยให้แสงแดดและลมผ่านสะดวก ลดความอับชื้นและลดโอกาสเกิดโรคพืช"
+          }
+        ]
+      },
+      ch2_stage_4: {
+        title: "แท่นศิลาเส้นทางลำเลียง (ด่าน 2-4)",
+        topic: CH2_STAGE_META[4].shortNameTh,
+        icon: "💧",
+        questions: [
+          {
+            q: "หยดน้ำจากรากจะขึ้นไปยังใบผ่านเนื้อเยื่อใด?",
+            options: ["ไซเล็มในลำต้น","โฟลเอ็มในลำต้น","ผิวด้านนอกของใบ","เนื้อเยื่อปลายยอด"],
+            correct: 0,
+            exp: "ไซเล็มลำเลียงน้ำและธาตุอาหารจากรากไปยังส่วนต่าง ๆ ของต้น"
+          },
+          {
+            q: "ใบที่รับแสงสร้างน้ำตาลแล้ว ผลอ่อนกำลังโต น้ำตาลจะเดินทางอย่างไร?",
+            options: ["จากผลไปใบผ่านไซเล็ม","จากใบไปผลผ่านไซเล็ม","จากใบไปผลผ่านโฟลเอ็ม","จากผลไปใบผ่านโฟลเอ็ม"],
+            correct: 2,
+            exp: "ใบเป็นแหล่งสร้างน้ำตาล โฟลเอ็มพาน้ำตาลไปเลี้ยงส่วนที่ใช้หรือสะสมอาหาร เช่น ผลอ่อน"
           }
         ]
       },
@@ -361,6 +399,25 @@
           }
         ]
       },
+      ch2_stage_6: {
+        title: "แท่นศิลาค้างพยุงเถา (ด่าน 2-6)",
+        topic: CH2_STAGE_META[6].shortNameTh,
+        icon: "🎋",
+        questions: [
+          {
+            q: "ก่อนพาเถาถั่วขึ้นค้าง พบว่าเสาโยกเมื่อโดนลม ควรทำอะไรก่อน?",
+            options: ["ย้ายเถาไปยอดค้าง","เพิ่มเชือกมัดเถา","ยึดฐานและค้ำเสา","เลื่อนเสาให้ชิดเถา"],
+            correct: 2,
+            exp: "ฐานที่แน่นและคานค้ำช่วยรับน้ำหนักเถาและผลได้มั่นคง"
+          },
+          {
+            q: "ถ้าต้องช่วยยึดเถาอ่อนกับค้าง จะทำอย่างไรให้เถายังโตได้?",
+            options: ["รัดลวดชิดข้อใบ","ผูกหลวมด้วยวัสดุนุ่ม","มัดยอดให้ขนานคาน","บิดเถารอบเสาให้แน่น"],
+            correct: 1,
+            exp: "ผูกพอพยุงและเหลือที่ให้ลำต้นขยาย ไม่รัดจนเนื้อเยื่อเสียหาย"
+          }
+        ]
+      },
       ch2_stage_7: {
         title: "แท่นศิลาค้างผัก & ช่วยผสมเกสร (ด่าน 2-6 ถึง 2-7)",
         topic: "ไม้เลื้อย การทำค้าง และการผสมเกสรด้วยมือ",
@@ -386,6 +443,25 @@
             ],
             correct: 1,
             exp: "การใช้พู่กันช่วยผสมเกสรด้วยมือ (Hand Pollination) ทดแทนแมลงช่วยเพิ่มอัตราการติดผลได้สูง"
+          }
+        ]
+      },
+      ch2_stage_8: {
+        title: "แท่นศิลาแสงในทรงพุ่ม (ด่าน 2-8)",
+        topic: CH2_STAGE_META[8].shortNameTh,
+        icon: "🌿",
+        questions: [
+          {
+            q: "ทรงพุ่มแน่นและมีกิ่งเสียดสีกัน ควรเริ่มตัดแต่งกิ่งไหน?",
+            options: ["กิ่งนอกที่รับแสงดี","กิ่งหลักที่รับน้ำหนัก","กิ่งที่กำลังติดผลดี","กิ่งที่ไขว้เข้ากลางพุ่ม"],
+            correct: 3,
+            exp: "การเอากิ่งไขว้ที่เบียดกันออกช่วยเปิดทางให้แสงและลมเข้าถึงกลางทรงพุ่ม"
+          },
+          {
+            q: "หลังแต่งพุ่มแล้ว ลักษณะใดแสดงว่าเปิดพุ่มได้พอดี?",
+            options: ["แสงลอดได้และยังมีใบดี","ใบเหลือน้อยจนเห็นทุกกิ่ง","ใบแน่นปิดกลางพุ่มสนิท","กิ่งซ้อนอัดเฉพาะด้านบน"],
+            correct: 0,
+            exp: "ตัดเท่าที่จำเป็นเพื่อให้อากาศถ่ายเท และเก็บใบแข็งแรงไว้สร้างอาหาร"
           }
         ]
       },
@@ -1342,7 +1418,7 @@
 
       if (this.sound) this.sound.playVictory();
       this.minigamesCompleted = this.minigamesCompleted || {};
-      if (!this.minigamesCompleted[`ch2_${n}`]) this.totalScore = (this.totalScore || 0) + 120;
+      this.awardChapterPoints(`ch2_${n}`, 120);
       this.minigamesCompleted[`ch2_${n}`] = true;
       this.saveCurrentSlot();
       this.updateCh2HudQuest();
@@ -2176,6 +2252,13 @@
           room.nameTh = meta.nameTh;
           room.shortNameTh = meta.shortNameTh;
           room.stageNum = n;
+          const trial = CH2_ROOM_TRIALS[meta.roomId];
+          if (trial && !room.entities.some(e => e.type === "altar")) {
+            room.entities.push({
+              type: "altar", id: "altar_ch2_" + n, x: 1030, y: 380, width: 44, height: 60,
+              name: trial.title, icon: trial.icon
+            });
+          }
 
           const npc = (room.entities || []).find((e) => e.type === "npc");
           if (npc) {
@@ -2197,6 +2280,25 @@
           }
         });
       }
+    };
+
+    const openAltar = proto.openAltarTrial;
+    proto.openAltarTrial = function (altar) {
+      const res = openAltar.call(this, altar);
+      const db = typeof MASTER_DATABASE !== "undefined" ? MASTER_DATABASE : global.MASTER_DATABASE;
+      const trial = db?.roomTrials?.[this.currentRoomId] || CH2_ROOM_TRIALS[this.currentRoomId];
+      const button = document.getElementById("btn-altar-start-quiz");
+      if (!button) return res;
+      const count = trial?.questions?.length || 0;
+      button.hidden = !count;
+      if (count) {
+        this.clearHeldInputs?.();
+        document.getElementById("altar-trial-topic").textContent = trial.topic;
+        document.getElementById("altar-trial-desc").textContent =
+          "ลองตอบ " + count + " ข้อเพื่อทบทวนบทเรียน ตอบผิดได้และไม่มีผลกับคะแนนสะสม หรือพักเพื่อบันทึกความก้าวหน้า";
+        button.textContent = "ทบทวน " + count + " ข้อ";
+      }
+      return res;
     };
 
     proto.startAltarQuiz = function () {

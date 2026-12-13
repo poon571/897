@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { readLocalSlotsMap, mergeCloudWithLocalSlots } from "../../lib/slot-sync.mjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BackHomeButton from "../../components/ui/BackHomeButton";
@@ -54,62 +55,6 @@ function getRoomChapter(roomId) {
   if (id.startsWith("ch3_")) return 3;
   if (id.startsWith("ch4_")) return 4;
   return id ? 1 : null;
-}
-
-function getSlotStorageKey(userId, slotId) {
-  return `harvest_frontier_u_${userId}_save_slot_${slotId}`;
-}
-
-function readLocalSlotsMap(userId) {
-  const empty = { 1: null, 2: null, 3: null };
-  if (typeof window === "undefined" || !userId) return empty;
-  const slots = { ...empty };
-  for (const slotId of [1, 2, 3]) {
-    try {
-      const raw = window.localStorage.getItem(getSlotStorageKey(userId, slotId));
-      if (!raw) continue;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        slots[slotId] = parsed;
-      }
-    } catch {
-      // Ignore malformed slot JSON
-    }
-  }
-  return slots;
-}
-
-function mergeCloudWithLocalSlots(userId, cloudSlots) {
-  const localSlots = readLocalSlotsMap(userId);
-  const merged = { 1: localSlots[1], 2: localSlots[2], 3: localSlots[3] };
-  if (typeof window === "undefined" || !userId || !cloudSlots) return merged;
-
-  for (const slotId of [1, 2, 3]) {
-    const key = getSlotStorageKey(userId, slotId);
-    const localSlot = localSlots[slotId];
-    const cloudSlot = cloudSlots[slotId];
-    const deletedAtRaw = Number(window.localStorage.getItem(`${key}__deleted_at`) || 0);
-
-    if (localSlot && cloudSlot) {
-      const localMs = Date.parse(localSlot.updatedAt || "") || 0;
-      const cloudMs = Date.parse(cloudSlot.updatedAt || "") || 0;
-      if (cloudMs > localMs && cloudMs > deletedAtRaw) {
-        merged[slotId] = cloudSlot;
-        try {
-          window.localStorage.setItem(key, JSON.stringify(cloudSlot));
-        } catch {}
-      }
-    } else if (!localSlot && cloudSlot) {
-      const cloudMs = Date.parse(cloudSlot.updatedAt || "") || 0;
-      if (!deletedAtRaw || cloudMs > deletedAtRaw) {
-        merged[slotId] = cloudSlot;
-        try {
-          window.localStorage.setItem(key, JSON.stringify(cloudSlot));
-        } catch {}
-      }
-    }
-  }
-  return merged;
 }
 
 function evaluateSlotChapterProgress(slot) {
@@ -198,7 +143,7 @@ export default function ProfilePage() {
       const res = await fetch("/api/save-slots");
       if (res.ok) {
         const data = await res.json();
-        setSlotsData(mergeCloudWithLocalSlots(userId, data?.slots));
+        if (data.userId === userId) setSlotsData(mergeCloudWithLocalSlots(userId, data.slots));
       }
     } catch {
       // Keep local slots if network unavailable

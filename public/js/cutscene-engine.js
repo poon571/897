@@ -192,6 +192,7 @@
     proto._setTypewriterLine = function (text) {
       if (!this._dialogueTypeState) this._initCutsceneDirector();
       const raw = String(text || "");
+      this.playCharacterLine?.(raw, this._voiceSpeaker);
       const clusters = splitThaiGraphemes(raw);
       const instant = prefersReducedMotion() || clusters.length <= 2;
       this._dialogueTypeState = {
@@ -232,6 +233,7 @@
     proto.openDialogue = function (speaker, text, icon) {
       this._initCutsceneDirector();
       const res = typeof origOpenDialogue === "function" ? origOpenDialogue.apply(this, arguments) : undefined;
+      this._voiceSpeaker = speaker;
       const hero=speaker===this.player?.name || speaker==="ผู้กล้า";
       this._storyBoss=!hero && /จอมมาร|ราชัน|อสูร|ปีศาจ|บอส/.test(speaker||"");
       const portrait=document.getElementById("hf-speaker-art");
@@ -275,6 +277,7 @@
         return;
       }
 
+      this.stopCharacterVoice?.();
       const prevIdx = this.dialogueIndex || 0;
       const linesLen = Array.isArray(this.dialogueLines) ? this.dialogueLines.length : 0;
       const advancingToNextLine = prevIdx + 1 < linesLen;
@@ -474,6 +477,7 @@
     proto._finishCutsceneDirector = function (outcome) {
       const cd = this.cutsceneDirector;
       if (!cd || cd.status === "idle" || cd.status === "finishing") return;
+      this.stopCharacterVoice?.();
       cd.status = "finishing";
       cd.outcome = outcome;
       cd.fadeAlpha = 0;

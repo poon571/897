@@ -90,7 +90,8 @@ function ScoreRow({ row, admin, onDelete, index }) {
       </td>}
       <td className={styles.character}>
         <Portrait score={row} />
-        {!row.appearance && <small>ชุดเริ่มต้น</small>}
+        {!row.appearance && <small title="ไม่มีข้อมูลชุดจริงในรอบนี้">ชุดสมมติ</small>}
+        {row.source === "reference" && <small>ชุดจากรอบอื่น</small>}
         {row.source === "save" && <small>ชุดจากเซฟ</small>}
       </td>
     </tr>
@@ -163,8 +164,14 @@ export default function Board({ admin = false }) {
         <Stats rows={ranked} />
         <div className={styles.hint}>
           <MousePointerClick size={18} />
-          <span>กดรูปตัวละครเพื่อเรียกมาเดินเล่นบนจอ กดซ้ำที่รูปหรือตัวที่เดินอยู่เพื่อเก็บ</span>
+          <span>แตะตัวละครเพื่อเรียกมาเดินเล่น แตะอีกครั้งเพื่อเก็บ ชุดสมมติใช้กับรอบที่ไม่มีข้อมูลชุดจริง</span>
         </div>
+        <details style={{ marginBottom: 14, color: "#b8cce0", fontSize: 14 }}>
+          <summary style={{ cursor: "pointer" }}>วิธีคิดคะแนนในเวอร์ชัน 0.99.18</summary>
+          ผ่านมินิเกมครั้งแรกได้ 120 แต้ม ชนะบอสได้ 100 แต้มต่อข้อถูก
+          แบบทดสอบก่อนเรียนและการข้ามบทไม่เพิ่มแต้ม เมื่อเริ่มบทใหม่หลังแพ้จะคืนแต้มที่ได้ในบทนั้น
+          คะแนนเดิมก่อนอัปเดตคงไว้ตามที่บันทึก
+        </details>
         <section className={styles.tableWrap} aria-label="อันดับคะแนน" ref={table}>
           <div className={styles.tools}>
             <h2>{admin ? "ตารางคะแนน" : "อันดับผู้เล่น"}</h2>

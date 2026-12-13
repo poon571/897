@@ -312,6 +312,7 @@
         if (qEl) qEl.innerText = this.isPracticeSession()
           ? `เจ้าตอบถูก ${score || 0}/10 ข้อ ข้าให้แก้ตัวอีกครั้งโดยไม่จับเวลา ตอบถูกอย่างน้อย 6 ข้อจึงจะผ่าน หากแพ้หรือถอย เจ้าต้องกลับไปเริ่ม${prof.chapterLabel}ใหม่!`
           : prof.rematchChallenge(score || 0);
+        if (qEl) this.playCharacterLine?.(qEl.innerText, prof.name);
         const modal = document.getElementById("modal-boss-rematch");
         if (modal && modal.classList) modal.classList.remove("hidden");
       }
@@ -452,6 +453,7 @@
       scheduleRetreat(800, () => {
         if (this.gameState !== "BOSS_RETREAT_CUTSCENE") return;
         this._retreatStage = "quote";
+        this.playCharacterLine?.(prof.retreatHeadline, prof.name);
         if (this.sound && typeof this.sound.playWrong === "function") this.sound.playWrong();
         const quoteStage = typeof document !== "undefined" ? document.getElementById("boss-retreat-quote-stage") : null;
         if (quoteStage && quoteStage.classList) quoteStage.classList.add("is-visible");
@@ -474,6 +476,7 @@
       if (this.gameState !== "BOSS_RETREAT_CUTSCENE") return;
       if (this._retreatStage === "fading_black" || this._retreatStage === "quote") {
         _clearRetreatTimers(this);
+        this.stopCharacterVoice?.();
         this._retreatStage = "quote_fading";
         if (typeof document !== "undefined") {
           const overlay = document.getElementById("boss-retreat-fade-overlay");
@@ -542,6 +545,7 @@
       }
       this.minigamesCompleted[`${prof.stagePrefix}boss`] = false;
       if (prof.chapter < 4) this[`chapter${prof.chapter + 1}Unlocked`] = false;
+      this.clearChapterPoints?.(prof.chapter);
       if (this.chapterRecords) this.chapterRecords[prof.chapter] = null;
       const stats = this.assessmentStats?.chapters?.[prof.chapter];
       if (stats) {

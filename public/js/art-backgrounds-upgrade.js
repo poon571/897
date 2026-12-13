@@ -1067,7 +1067,10 @@
         scene.bubble.hidden=!visible;
         if(visible){
           const line=scene.lines[view][talk];
-          if(scene.bubble.textContent!==line)scene.bubble.textContent=line;
+          if(scene.bubble.textContent!==line) {
+            scene.bubble.textContent=line;
+            this.playCharacterLine?.(line, "ชาวเกาะ");
+          }
           scene.bubble.style.left=Math.max(16,Math.min(84,talkX/9.6))+"%";
         }
       }

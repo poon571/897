@@ -6,6 +6,8 @@ import Navbar from "../components/landing/Navbar";
 import ParticlesCanvas from "../components/landing/ParticlesCanvas";
 import { AnimatedCounter, Reveal } from "../components/landing/Animations";
 import HeroButtons from "../components/landing/HeroButtons";
+import Trailer from "../components/landing/Trailer";
+import CommunityFarm from "../components/landing/CommunityFarm";
 
 const release = packageInfo.version.split("-")[0];
 
@@ -16,33 +18,26 @@ export default function Home() {
 
       <section className={styles.hero} id="hero">
         <div className={styles.heroBg}>
-          <Image 
-            src="/images/hero_bg.png" 
-            alt="Harvest Frontier Landscape" 
-            fill 
-            style={{ objectFit: 'cover' }}
-            priority
-          />
+          <Image src="/media/valley.png" alt="" fill unoptimized priority />
         </div>
         <ParticlesCanvas />
 
         <div className={styles.heroContent}>
-          <div className={styles.heroBadge}> เกมการเรียนรู้เกษตรกรรม • BETA v{release}</div>
-          <h1 className={styles.heroTitle}>
-            ผจญภัยสู่โลก<br />
-            <span className={styles.highlight}>เกษตรกรรม</span>
-            <span className={styles.highlightGreen}>แห่งอนาคต</span>
-          </h1>
-          <p className={styles.heroDesc}>
-            เรียนรู้ความรู้ด้านเกษตรกรรมผ่านการผจญภัยอันน่าตื่นเต้น
-            ต่อสู้กับบอสแห่งความไม่รู้ พิชิต 4 เกาะ เก็บสะสมความรู้ไปด้วยกัน!
-          </p>
+          <div className={styles.heroCopy}>
+            <div className={styles.heroBadge}>
+              <span aria-hidden="true" /> HARVEST FRONTIER
+            </div>
+            <h1 className={styles.heroTitle}>
+              ปลุกชีวิตให้<br />
+              <span>เกาะทั้งสี่</span>
+            </h1>
+            <p className={styles.heroDesc}>
+              ออกผจญภัยในโลกเกษตรพิกเซลอาร์ต<br />
+              ฝ่ามินิเกม ใช้ความรู้พิชิตบอส และถอนคำสาป
+            </p>
+          </div>
+          <Trailer />
           <HeroButtons />
-        </div>
-
-        <div className={styles.scrollIndicator}>
-          <div className={styles.scrollMouse}></div>
-          <span>เลื่อนลง</span>
         </div>
       </section>
 
@@ -168,6 +163,8 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+
+      <CommunityFarm />
 
       <footer className={styles.landingFooter}>
         <p>© 2026 <Link href="/">Harvest Frontier</Link> (Beta v{release}) — เกมเรียนรู้เกษตรกรรมแห่งอนาคต </p>

@@ -939,7 +939,7 @@
         body: JSON.stringify({
           player_name: engine.player?.name || "ผู้กล้าแห่งพืชพันธุ์",
           appearance: { gender: engine.player?.gender, custom: engine.player?.custom },
-          score: engine.totalScore || score * 100,
+          score: engine.totalScore || 0,
           trophy,
           island_completed: island,
           total_questions: 10,
@@ -1380,7 +1380,7 @@
       const intro = meta.challengeTurns(heroName);
       intro.push({
         speaker: "คู่มือผู้กล้า", icon: "📖",
-        lines: ["นี่คือการวัดพื้นฐาน 10 ข้อ ลองตอบเท่าที่รู้ ตอบผิดก็เริ่มเรียนได้ตามปกติ ถ้าได้ 8 ข้อขึ้นไป เลือกเรียนให้ครบหรือข้ามบทได้"]
+        lines: ["วัดพื้นฐาน 10 ข้อ ไม่คิดแต้ม ลองตอบเท่าที่รู้ หากถูก 8 ข้อขึ้นไปจะเลือกเรียนต่อหรือข้ามบทก็ได้"]
       });
       this.playMultiSpeakerDialogue(intro, () => {
         if (this.isDestroyed) return;

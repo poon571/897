@@ -2,42 +2,33 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
-import packageInfo from "../../package.json";
+import { loadArt } from "../../lib/portrait-art";
 import styles from "./companions.module.css";
 
 const storageKey = "hf:companions:v1";
 const Party = createContext(null);
-let pendingArt;
-
-function loadArt() {
-  if (window.HFCharacterFrame) return Promise.resolve(window.HFCharacterFrame);
-  if (!pendingArt) {
-    pendingArt = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.dataset.hfPortraits = "true";
-      script.src = "/js/graphics-upgrade.js?v=" + packageInfo.version;
-      script.onload = () => resolve(window.HFCharacterFrame);
-      script.onerror = () => { pendingArt = null; reject(new Error("โหลดภาพตัวละครไม่ได้")); };
-      document.head.appendChild(script);
-    });
-  }
-  return pendingArt;
-}
-
-const starters = [
-  ["straw", "#9d5435", "#367762"], ["sprout", "#643a53", "#4178aa"],
-  ["bandana", "#22273a", "#c16938"], ["beret", "#f3bc6a", "#684c96"],
-  ["goggles", "#624747", "#208c86"], ["catears", "#e97b75", "#95365f"],
+const festival = [
+  ["rice", "plaits", "overalls", "seed_basket", "#904533", "#2f8664"],
+  ["sprout", "curls", "hoodie", "backpack", "#5c393b", "#287b87"],
+  ["bandana", "spiky", "plaid", "none", "#312633", "#b74d38"],
+  ["beret", "sidebraid", "tunic", "hero_cape", "#f7c66d", "#665592"],
+  ["goggles", "wolfcut", "labcoat", "backpack", "#6c403b", "#349999"],
+  ["mushroom", "bob", "poncho", "seed_basket", "#642151", "#cf8142"],
+  ["firefly", "braidcrown", "haori", "wings_fairy", "#f08e6d", "#4367ae"],
+  ["lotus_pin", "long", "tunic", "bloom_pack", "#393961", "#c46091"],
+  ["straw", "short", "overalls", "none", "#985537", "#2e729e"],
+  ["circlet", "wavy", "royal", "hero_cape", "#c67348", "#8c4d88"],
+  ["foxmask", "ponytail", "haori", "none", "#412d42", "#c85037"],
+  ["crown", "twintail", "plaid", "bloom_pack", "#9f503a", "#387046"]
 ];
 
 function lookOf(score) {
   if (score.appearance?.custom) return score.appearance;
-  // Historical and unlinked runs have no known outfit. Use a stable starter
-  // palette rather than borrowing another account's character.
-  let n = 0;
-  for (const char of score.player_name || "") n = (n * 31 + char.codePointAt(0)) >>> 0;
-  const [hat, hairColor, shirtColor] = starters[n % starters.length];
-  return { gender: "farmer_m", custom: { hat, hairColor, shirtColor, backItem: "none" } };
+  // Unlinked historical runs get a stable illustration independent of rank or page.
+  const seed = Math.abs(Number(score.id)) || 0;
+  const [hat, hairStyle, shirt, backItem, hairColor, shirtColor] = festival[seed % festival.length];
+  return { gender: seed % 2 ? "farmer_f" : "farmer_m",
+    custom: { hat, hairStyle, shirt, hairColor, shirtColor, backItem, tool: "none" } };
 }
 
 function readParty() {
@@ -80,7 +71,8 @@ export function Portrait({ score, full = false, flip = false }) {
   const { party, toggle } = useContext(Party);
   const active = party.some(p => p.id === score.id);
   const label = (active ? "เก็บ " : "เรียก ") + score.player_name;
-  const source = score.source === "save" ? "ชุดจากเซฟ" : score.appearance ? "ชุดตอนทำคะแนน" : "ชุดเริ่มต้น";
+  const source = score.source === "save" ? "ชุดจากเซฟ" : score.source === "reference" ? "ชุดจากรอบอื่น" :
+    score.appearance ? "ชุดตอนทำคะแนน" : "ชุดสมมติสำหรับคะแนนเก่าที่ไม่มีข้อมูลชุด";
   useEffect(() => {
     let disposed = false;
     loadArt().then(render => {

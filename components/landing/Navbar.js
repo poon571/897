@@ -29,6 +29,7 @@ export default function Navbar() {
         <li><a href="#about" onClick={() => setMenuOpen(false)}>เกี่ยวกับ</a></li>
         <li><a href="#features" onClick={() => setMenuOpen(false)}>จุดเด่น</a></li>
         <li><Link href="/leaderboard" onClick={() => setMenuOpen(false)}>ตารางคะแนน</Link></li>
+        <li><a href="#community" onClick={() => setMenuOpen(false)}>ฟาร์มชุมชน</a></li>
         <li><a href="#cta" onClick={() => setMenuOpen(false)}>เริ่มเลย</a></li>
       </ul>
 

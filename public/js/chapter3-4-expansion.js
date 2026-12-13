@@ -477,6 +477,7 @@
       const spec = mg.spec;
       this.closeCh34Minigame(false);
       this.minigamesCompleted = this.minigamesCompleted || {};
+      this.awardChapterPoints(spec.key, 120);
       this.minigamesCompleted[spec.key] = true;
       this.saveCurrentSlot();
       this.showMinigameResult({ title: `⭐ ผ่านด่าน ${spec.chapter}-${spec.stage}`, subtitle: spec.title, stars: Math.max(1, 3 - mg.state.mistakes), knowledgeText: spec.facts.map((f) => f.replace(/<[^>]*>/g, "")).join("\n"), onContinue: () => { this.gameState = "PLAYING"; this.keys = {}; } });

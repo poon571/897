@@ -1,6 +1,9 @@
 "use client";
 import { useEffect } from "react";
 import Script from "next/script";
+import { installGameSlots } from "../../lib/slot-sync.mjs";
+import { installGameVoices } from "../../lib/game-voices.mjs";
+import { Wheat } from "lucide-react";
 
 function OutfitOption({ active, children, ...option }) {
   return (
@@ -80,6 +83,36 @@ function FieldWorkshop({ chapter }) {
   );
 }
 
+function TouchControls() {
+  function hold(event) {
+    const engine = window.gameEngine;
+    if (engine?.gameState !== "PLAYING") return;
+    const button = event.currentTarget;
+    button.setPointerCapture(event.pointerId);
+    engine.keys[button.dataset.move] = true;
+  }
+  function release(event) {
+    const engine = window.gameEngine;
+    if (engine?.keys) engine.keys[event.currentTarget.dataset.move] = false;
+  }
+  return (
+    <nav id="hf-touch" aria-label="ปุ่มควบคุมตัวละคร" hidden>
+      {[
+        ["ArrowLeft", "เดินซ้าย", "◀"], ["ArrowRight", "เดินขวา", "▶"], ["Space", "กระโดด", "↑"]
+      ].map(([code, label, symbol]) => (
+        <button key={code} type="button" aria-label={label} data-move={code}
+          onPointerDown={hold} onPointerUp={release} onPointerCancel={release}
+          onLostPointerCapture={release} onContextMenu={event => event.preventDefault()}>
+          {symbol}
+        </button>
+      ))}
+      <button type="button" className="touch-use" onClick={() => window.gameEngine?.handleInteraction()}>
+        สำรวจ
+      </button>
+    </nav>
+  );
+}
+
 export default function GamePage() {
   useEffect(() => {
     // Attempt to initialize game engine once both main.js and graphics-upgrade.js are loaded
@@ -108,7 +141,10 @@ export default function GamePage() {
             clearInterval(window.gameEngine.quizInterval);
           }
         }
+        installGameSlots(window.TerraQuestSuperEngine.prototype);
+        installGameVoices(window.TerraQuestSuperEngine.prototype);
         window.gameEngine = new window.TerraQuestSuperEngine();
+        window.gameEngine.touchControls = document.getElementById("hf-touch");
       } else {
         setTimeout(initGame, 50);
       }
@@ -135,10 +171,10 @@ export default function GamePage() {
         href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Kanit:wght@400;500;600;700&family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap"
         rel="stylesheet"
       />
-      <link rel="stylesheet" href="/css/style.css?v=0.99.17-beta" />
-      <link rel="stylesheet" href="/css/undertale.css" />
-      <link rel="stylesheet" href="/css/learning-guide.css?v=0.99.17-beta" />
-      <link rel="stylesheet" href="/css/field-workshop.css?v=0.99.17-beta" />
+      <link rel="stylesheet" href="/css/style.css?v=0.99.23-beta" />
+      <link rel="stylesheet" href="/css/undertale.css?v=0.99.23-beta" />
+      <link rel="stylesheet" href="/css/learning-guide.css?v=0.99.23-beta" />
+      <link rel="stylesheet" href="/css/field-workshop.css?v=0.99.23-beta" />
 
       <style>{`
         #ui-layer:not([data-practice]) :is(#admin-quick-bar, #modal-boss-test, #btn-open-boss-test, #btn-admin-reset-modal, #sj-quick-boss-test-card),
@@ -160,6 +196,7 @@ export default function GamePage() {
             event.stopPropagation();
           }
         }}>
+          <TouchControls />
           {/* FLOATING NAMETAGS & NOTIFICATION LAYER (100% Crisp Vector HTML) */}
           <div id="floating-tags-container"></div>
           <div id="hud-notification-banner" className="hud-notification-banner hidden">
@@ -179,7 +216,7 @@ export default function GamePage() {
             <div className="menu-title-area">
               <h1 className="menu-game-title">HARVEST FRONTIER</h1>
               <p className="menu-game-subtitle">ผจญภัยสู่โลกเกษตรกรรมแห่งอนาคต</p>
-              <p className="menu-version-tag">BETA v0.99.17 — BY KORON</p>
+              <p className="menu-version-tag">BETA v0.99.23 — BY KORON</p>
             </div>
             <div className="menu-buttons-area">
               <button id="btn-menu-start" className="menu-btn menu-btn-primary"
@@ -477,11 +514,11 @@ export default function GamePage() {
           <div id="modal-save-slots" className="modal-backdrop hidden" style={{ zIndex: 550 }}>
             <div className="retro-window save-slots-window">
               <div className="window-header-ribbon" style={{ position: "relative", width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", boxSizing: "border-box" }}>
-                <span className="ribbon-text"> เลือกช่องบันทึกข้อมูล (SELECT SAVE SLOT)</span>
+                <span className="ribbon-text">เลือกช่องบันทึกข้อมูล</span>
                 <button id="btn-close-save-slots-x" className="retro-btn-close" title="ปิดหน้าต่าง">✕</button>
               </div>
 
-              <div id="save-slots-account-badge" style={{ textAlign: "center", fontSize: "13px", margin: "-4px 0 12px 0", color: "#94a3b8" }}></div>
+              <div id="save-slots-account-badge" role="status" style={{ textAlign: "center", fontSize: "13px", margin: "-4px 0 12px 0", color: "#94a3b8" }}></div>
 
               <div id="save-slots-container" className="save-slots-grid">
                 {/* Dynamically populated by TerraQuestSuperEngine */}
@@ -570,6 +607,18 @@ export default function GamePage() {
                   <div className="settings-control-group">
                     <input type="range" id="slider-vol-bgm" className="settings-slider" min="0" max="100" defaultValue="60" />
                     <span id="val-vol-bgm" className="settings-val-badge">60%</span>
+                  </div>
+                </div>
+
+                <div className="settings-row" id="voice-settings">
+                  <div className="settings-label-group">
+                    <label className="settings-label" htmlFor="slider-vol-voice">เสียงพากย์ไทย</label>
+                    <div className="settings-desc">ผู้กล้า ชาวเกาะ และบอส · เลื่อนเป็น 0 เพื่อปิด</div>
+                  </div>
+                  <div className="settings-control-group">
+                    <button type="button" id="btn-test-voice" className="btn-test-sfx">ลองฟัง</button>
+                    <input type="range" id="slider-vol-voice" className="settings-slider" min="0" max="100" defaultValue="90" />
+                    <span id="val-vol-voice" className="settings-val-badge">90%</span>
                   </div>
                 </div>
 
@@ -1051,7 +1100,10 @@ export default function GamePage() {
                 <span id="dialogue-speaker-name">ปราชญ์อาวุโส</span>
               </div>
               <div id="dialogue-text-stream" className="dialogue-text"></div>
-              <div className="bouncing-cursor">▼ กด [E] หรือคลิกเพื่อไปต่อ</div>
+              <div className="dialogue-actions">
+                <button type="button" id="btn-voice-replay" hidden>ฟังซ้ำ</button>
+                <div className="bouncing-cursor">▼ กด [E] หรือคลิกเพื่อไปต่อ</div>
+              </div>
             </div>
           </div>
 
@@ -1236,6 +1288,9 @@ export default function GamePage() {
                 </div>
 
                 <div className="altar-trial-actions" style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
+                  <button id="btn-altar-start-quiz" type="button" hidden className="retro-btn-action" style={{ flex: 1, padding: "12px", fontSize: "14px" }}>
+                    ทบทวนความรู้
+                  </button>
                   <button id="btn-altar-rest" className="retro-btn-action" style={{ flex: 1, padding: "12px", fontSize: "14px" }}>
                      พักผ่อนและเซฟจุดเกิด
                   </button>
@@ -1388,19 +1443,10 @@ export default function GamePage() {
 
         {/* END CREDITS / GRAND CONGRATULATIONS OVERLAY */}
         <div id="end-credits-overlay" className="hidden">
-          <div className="credits-bg-glow" style={{ top: "35%", left: "50%" }}></div>
           <div id="credits-content">
-            <div className="congrats-trophy-badge">[TROPHY]</div>
-            <h1 className="congrats-title">CONGRATULATIONS</h1>
-            <div className="congrats-subtitle"> มหาชัยชนะแห่งปัญญาเกษตรกรรมยั่งยืน </div>
-
-            <div className="congrats-story-box">
-              <p className="congrats-story-p">
-                ผู้กล้า... เจ้าได้ปลดปล่อยเกาะเกษตรกรรม<br />
-                จาก <span className="congrats-story-highlight">"ปีศาจแห่งความไม่รู้"</span> ได้สำเร็จสมบูรณ์แบบ!<br />
-                แสงสว่างแห่งภูมิปัญญาพืชพันธุ์และวิทยาการเกษตร ได้หวนคืนสู่หมู่เกาะเวหาอีกครั้ง
-              </p>
-            </div>
+            <div className="congrats-trophy-badge"><Wheat aria-hidden="true" /> HARVEST FRONTIER <Wheat aria-hidden="true" /></div>
+            <h1 className="congrats-title">ทั้งสี่เกาะกลับมามีชีวิตอีกครั้ง</h1>
+            <p className="congrats-subtitle">ขอบคุณที่พาชาวเกาะกลับมาปลูกข้าวบนผืนดินของตัวเอง</p>
 
             <div className="congrats-stats-grid">
               <div className="congrats-stat-card">
@@ -1421,10 +1467,10 @@ export default function GamePage() {
                PROJECT HARVEST FRONTIER &nbsp;|&nbsp; MANAGED BY <b>KORON</b>
             </div>
 
-            <div style={{ marginTop: '10px' }}>
-              <p id="credits-saving-text" className="congrats-status-text">
-                 กำลังบันทึกคะแนนสู่หอเกียรติยศ...
-              </p>
+            <p id="credits-saving-text" className="congrats-status-text" role="status">กำลังบันทึกคะแนนสู่หอเกียรติยศ...</p>
+            <p className="congrats-story-p">อยากช่วยชุมชนเกษตรในโลกจริงด้วยไหม?</p>
+            <div className="congrats-actions">
+              <a href="/#support">ดูวิธีสนับสนุนการเกษตร</a>
               <button
                 id="btn-return-home"
                 className="btn-congrats-home hidden"
@@ -1482,19 +1528,19 @@ export default function GamePage() {
         </div>
       </div>
 
-      <Script src="/js/main.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/graphics-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/chapter2-expansion.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/art-backgrounds-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/boss-art-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/cutscene-engine.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/reliability-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/boss-lifelines-and-prologue.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/field-labs.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/chapter3-4-expansion.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/presentation-upgrade.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/learning-guide.js?v=0.99.17-beta" strategy="afterInteractive" />
-      <Script src="/js/field-workshop.js?v=0.99.17-beta" strategy="afterInteractive" />
+      <Script src="/js/main.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/graphics-upgrade.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/chapter2-expansion.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/art-backgrounds-upgrade.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/boss-art-upgrade.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/cutscene-engine.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/reliability-upgrade.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/boss-lifelines-and-prologue.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/field-labs.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/chapter3-4-expansion.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/presentation-upgrade.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/learning-guide.js?v=0.99.23-beta" strategy="afterInteractive" />
+      <Script src="/js/field-workshop.js?v=0.99.23-beta" strategy="afterInteractive" />
     </>
   );
 }
